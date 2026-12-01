@@ -1,36 +1,82 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Project Zenith 
+
+Official website of **Short-Circuit Club** of NIT Rourkela.
+
+## About
+
+Project Zenith is a modern, interactive, single-page website built to showcase the club's identity, technical domains, projects, achievements, events, and team.
+
+## Tech Stack
+
+- **Framework:** Next.js (App Router)
+- **Language:** TypeScript
+- **Styling:** Tailwind CSS
+- **Animations:** Motion
+- **Icons:** Lucide React
+
+## Website Sections
+
+1. Hero
+2. About Us
+3. Domains
+4. Projects
+5. Achievements
+6. Events
+7. Team
+8. Contact Us
+9. Footer
 
 ## Getting Started
 
-First, run the development server:
+Clone the repository:
+
+```bash
+git clone https://github.com/YOUR_USERNAME/zenith.git
+cd zenith
+```
+
+Install dependencies:
+
+```bash
+npm install
+```
+
+Start the development server:
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000) to view the website.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Project Structure
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```text
+src/
+├── app/             # Next.js app configuration
+├── components/
+│   ├── layout/      # Navbar and Footer
+│   ├── sections/    # Website sections
+│   └── ui/          # Reusable UI components
+├── data/            # Website content
+├── lib/             # Utilities
+└── types/           # TypeScript types
 
-## Learn More
+public/
+├── images/          # Website images
+├── icons/           # Icons
+└── fonts/           # Font assets
+```
 
-To learn more about Next.js, take a look at the following resources:
+## Contribution
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+We welcome contributions from the Project Zenith development team.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+- Work on separate feature branches.
+- Keep commits focused and descriptive.
+- Submit changes through Pull Requests.
+- Get your changes reviewed before merging into `main`.
 
-## Deploy on Vercel
+## License
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+This project is maintained for Short-Circuit, NIT Rourkela.
