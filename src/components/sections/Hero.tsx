@@ -7,7 +7,7 @@ export default function Hero() {
   return (
     <section
       id="home"
-      className="relative isolate flex min-h-screen w-full flex-col justify-between overflow-hidden bg-gradient-to-br from-[#051020] via-[#092040] to-[#0d305c] text-white"
+      className="relative isolate flex min-h-[100svh] w-full flex-col justify-between overflow-hidden bg-gradient-to-br from-[#051020] via-[#092040] to-[#0d305c] text-white"
     >
       {/* Looping Background PCB Video */}
       <video
@@ -18,23 +18,23 @@ export default function Hero() {
         preload="auto"
         poster={heroImg.src}
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 -z-20 h-full w-full object-cover object-center"
+        className="pointer-events-none absolute inset-0 -z-20 h-full w-full object-cover object-[66%_45%] sm:object-[60%_50%] md:object-center"
       >
         <source src="/images/HeroVid.mp4" type="video/mp4" />
       </video>
 
-      {/* Contrast Scrims for Typography Readability */}
+      {/* Contrast Scrims (balanced vertical scrim on mobile, left-focused on desktop) */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 -z-10 bg-gradient-to-r from-[#040c18]/95 via-[#051020]/5 to-transparent"
+        className="pointer-events-none absolute inset-0 -z-10 bg-[#040c18]/40 md:bg-transparent md:bg-gradient-to-r md:from-[#040c18]/95 md:via-[#051020]/5 md:to-transparent"
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 -z-10 bg-gradient-to-t from-[#040c18]/95 via-transparent to-[#040c18]/45"
+        className="pointer-events-none absolute inset-0 -z-10 bg-gradient-to-t from-[#040c18]/95 via-[#040c18]/25 to-[#040c18]/65 md:via-transparent md:to-[#040c18]/45"
       />
 
       {/* Hero Foreground Content */}
-      <div className="relative z-10 mx-auto flex w-full max-w-7xl flex-1 flex-col justify-between px-6 pt-28 pb-10 sm:px-10 sm:pt-32 sm:pb-12 lg:px-14">
+      <div className="relative z-10 mx-auto flex w-full max-w-7xl flex-1 flex-col justify-between px-6 pt-24 pb-8 sm:px-10 sm:pt-32 sm:pb-12 lg:px-14">
         <div aria-hidden="true" />
 
         {/* Left-aligned Display Headline */}
