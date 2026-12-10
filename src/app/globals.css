@@ -66,14 +66,118 @@ body {
 
 .sc-wave-animate {
   animation: sc-wave-scroll 7s linear infinite;
+
+@theme {
+  /* Palette: ink leads, blue second, yellow and amber as accents */
+  --color-ink: #10151d;
+  --color-ink2: #18202b;
+  --color-line: #2c3949;
+  --color-navy: #14304e;
+  --color-blue: #1e5b8f;
+  --color-blue2: #2a71a8;
+  --color-sky: #79bde8;
+  --color-mist: #cfe4f5;
+  --color-yellow: #f4d56c;
+  --color-amber: #eda84a;
+  --color-text: #f4f7fa;
+  --color-muted: #b9c6d5;
+
+  /* Slowly shifting blob shape (used as `animate-morph`) */
+  --animate-morph: morph 16s ease-in-out infinite alternate;
+  @keyframes morph {
+    0% {
+      border-radius: 42% 58% 55% 45% / 52% 44% 56% 48%;
+      transform: rotate(0deg);
+    }
+    50% {
+      border-radius: 58% 42% 38% 62% / 45% 60% 40% 55%;
+    }
+    100% {
+      border-radius: 47% 53% 62% 38% / 60% 38% 62% 40%;
+      transform: rotate(14deg);
+    }
+  }
+}
+
+@theme inline {
+  --font-sans: var(--font-inter), system-ui, sans-serif;
+  --font-display: var(--font-space-grotesk), sans-serif;
+  --font-mono: var(--font-jetbrains-mono), monospace;
+}
+
+/* ───────────── Base ───────────── */
+
+:root {
+  color-scheme: dark;
+  --dots: radial-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1.5px);
+  --tide-up: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 72' preserveAspectRatio='none'%3E%3Cpath d='M0 44C220 4 470 0 730 32S1220 76 1440 18V72H0Z'/%3E%3C/svg%3E");
+}
+
+body {
+  background-color: var(--color-ink);
+  background-image: var(--dots);
+  background-size: 24px 24px;
+  color: var(--color-text);
+  font-family: var(--font-sans);
+  line-height: 1.6;
+  overflow-x: clip;
+}
+
+a:focus-visible,
+button:focus-visible {
+  outline: 2px solid var(--color-yellow);
+  outline-offset: 3px;
+}
+
+@utility crest {
+  position: relative;
+
+  &::before {
+    content: "";
+    position: absolute;
+    z-index: 3;
+    left: 0;
+    right: 0;
+    bottom: calc(100% - 1px);
+    height: 72px;
+    background: var(--bg, var(--color-ink));
+    pointer-events: none;
+    -webkit-mask: var(--tide-up) 0 0 / 100% 100% no-repeat;
+    mask: var(--tide-up) 0 0 / 100% 100% no-repeat;
+  }
+}
+
+/* Small "solder pad" ring in a card's top-right corner, coloured by `--c` */
+@utility pad {
+  position: relative;
+
+  &::after {
+    content: "";
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    box-sizing: border-box;
+    width: 9px;
+    height: 9px;
+    border: 2px solid var(--c, var(--color-sky));
+    border-radius: 50%;
+  }
+}
+
+/* ───────────── Motion preferences ───────────── */
+
+html {
+  scroll-behavior: smooth;
 }
 
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
   }
-
-  .sc-wave-animate {
+  *,
+  *::before,
+  *::after {
     animation: none !important;
+    transition: none !important;
   }
 }
