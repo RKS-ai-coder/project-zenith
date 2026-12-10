@@ -1,1 +1,79 @@
 @import "tailwindcss";
+
+:root {
+  --sc-ink: #040c18;
+  --sc-ink-card: #0b1020;
+  --sc-navy: #12214f;
+  --sc-blue: #2f5bff;
+  --sc-blue-glow: #4a73ff;
+  --sc-sky: #7bc4fa;
+  --sc-yellow: #ffc93c;
+  --sc-gold: #f5d565;
+  --sc-amber: #ff9f1c;
+  --sc-text: #f4f7fa;
+  --sc-muted: #b8c2dc;
+
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-display: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+html {
+  scroll-behavior: smooth;
+  background-color: var(--sc-ink);
+  color: var(--sc-text);
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  background-color: var(--sc-ink);
+  color: var(--sc-text);
+  overflow-x: clip;
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.font-mono-tech {
+  font-family: var(--font-mono);
+}
+
+/* Subtle PCB dot-matrix background used across technical sections */
+.sc-dot-grid {
+  background-image: radial-gradient(
+    rgba(255, 255, 255, 0.1) 1px,
+    transparent 1.5px
+  );
+  background-size: 24px 24px;
+}
+
+/* Oscilloscope grid and scrolling waveform animation */
+.sc-scope-grid {
+  background-color: #0b1020;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.065) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.065) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+
+@keyframes sc-wave-scroll {
+  to {
+    transform: translateX(-200px);
+  }
+}
+
+.sc-wave-animate {
+  animation: sc-wave-scroll 7s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .sc-wave-animate {
+    animation: none !important;
+  }
+}

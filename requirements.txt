@@ -1,0 +1,19 @@
+# Project Zenith (Short-Circuit | NIT Rourkela)
+# Note: This is a Next.js / Node.js project; install dependencies with `npm install`.
+
+# Runtime Dependencies (from package.json)
+next@16.4.6
+react@19.3.0
+react-dom@19.3.0
+motion@^14.14.0
+lucide-react@^1.85.0
+
+# Development Dependencies (from package.json)
+tailwindcss@4.3.3
+@tailwindcss/turbopack@4.3.3
+typescript@^5
+eslint@^9
+eslint-config-next@16.4.6
+@types/node@^20
+@types/react@^19
+@types/react-dom@^19
