@@ -21,7 +21,7 @@ export const aboutContent: AboutContent = {
 };
 
 export const aboutStats: AboutStat[] = [
-  { value: "64", label: "Active members", color: "var(--color-sky)" },
-  { value: "8", label: "Projects built", color: "var(--color-yellow)" },
-  { value: "9", label: "Achievements ", color: "var(--color-amber)" },
+  { value: "64", label: "Active members", color: "#8fb8ff" },
+  { value: "8", label: "Projects built", color: "#ffc93c" },
+  { value: "9", label: "Achievements", color: "#ff9f1c" },
 ];

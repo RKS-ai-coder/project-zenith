@@ -1,13 +1,13 @@
 "use client";
 
 import { motion } from "motion/react";
-import heroImg from "../../Images/hero.png";
+import heroImg from "@/assets/images/hero.png";
 
 export default function Hero() {
   return (
     <section
       id="home"
-      className="relative isolate flex min-h-[100svh] w-full flex-col justify-between overflow-hidden bg-gradient-to-br from-[#051020] via-[#092040] to-[#0d305c] text-white"
+      className="relative isolate flex min-h-[100svh] w-full flex-col justify-between overflow-hidden bg-transparent text-white"
     >
       {/* Looping Background PCB Video */}
       <video
@@ -26,11 +26,11 @@ export default function Hero() {
       {/* Contrast Scrims (balanced vertical scrim on mobile, left-focused on desktop) */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 -z-10 bg-[#040c18]/40 md:bg-transparent md:bg-gradient-to-r md:from-[#040c18]/95 md:via-[#051020]/5 md:to-transparent"
+        className="pointer-events-none absolute inset-0 -z-10 bg-[#080c17]/40 md:bg-transparent md:bg-gradient-to-r md:from-[#080c17]/95 md:via-[#080c17]/10 md:to-transparent"
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 -z-10 bg-gradient-to-t from-[#040c18]/95 via-[#040c18]/25 to-[#040c18]/65 md:via-transparent md:to-[#040c18]/45"
+        className="pointer-events-none absolute inset-0 -z-10 bg-gradient-to-t from-[#080c17] via-[#080c17]/25 to-[#080c17]/65 md:via-transparent md:to-[#080c17]/45"
       />
 
       {/* Hero Foreground Content */}

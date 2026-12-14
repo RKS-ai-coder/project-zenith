@@ -24,27 +24,27 @@ import { DomainGlyph, DomainWaveform } from "./DomainVisuals";
 
 const TONE_STYLES = {
   vlsi: {
-    card: "bg-[#0b1020] text-white",
-    chip: "bg-white/14 text-white hover:bg-white/25",
-    chipActive: "bg-[#ffc93c] text-[#0b1020] font-semibold ring-2 ring-white",
+    card: "bg-[#2449d8] text-white",
+    chip: "border border-white/15 bg-[#080c17]/40 text-white hover:bg-[#080c17]/65",
+    chipActive: "bg-[#ffc93c] text-[#080c17] font-semibold ring-2 ring-white",
     orbitAngle: -45,
   },
   analog: {
-    card: "bg-[#ffc93c] text-[#0b1020]",
-    chip: "bg-[#0b1020]/90 text-white hover:bg-[#0b1020]",
-    chipActive: "bg-white text-[#0b1020] font-semibold ring-2 ring-[#0b1020]",
+    card: "bg-[#ffc93c] text-[#080c17]",
+    chip: "bg-[#080c17]/90 text-[#f4f7fa] hover:bg-[#080c17]",
+    chipActive: "bg-white text-[#080c17] font-semibold ring-2 ring-[#080c17]",
     orbitAngle: 45,
   },
   embedded: {
-    card: "bg-[#ff9f1c] text-[#0b1020]",
-    chip: "bg-[#0b1020]/90 text-white hover:bg-[#0b1020]",
-    chipActive: "bg-white text-[#0b1020] font-semibold ring-2 ring-[#0b1020]",
+    card: "bg-[#ff9f1c] text-[#080c17]",
+    chip: "bg-[#080c17]/90 text-[#f4f7fa] hover:bg-[#080c17]",
+    chipActive: "bg-white text-[#080c17] font-semibold ring-2 ring-[#080c17]",
     orbitAngle: 225,
   },
   power: {
-    card: "bg-[#12214f] text-white",
-    chip: "bg-white/14 text-white hover:bg-white/25",
-    chipActive: "bg-[#ffc93c] text-[#0b1020] font-semibold ring-2 ring-white",
+    card: "bg-[#e9f1ff] text-[#080c17]",
+    chip: "bg-[#12214f] text-[#f4f7fa] hover:bg-[#1a3275]",
+    chipActive: "bg-[#2449d8] text-white font-semibold ring-2 ring-[#080c17]",
     orbitAngle: 135,
   },
 } as const;
@@ -201,25 +201,14 @@ export default function Domains() {
   return (
     <section
       id="domains"
-      className="sc-dot-grid relative isolate scroll-mt-20 overflow-clip bg-[#2f5bff] pt-28 pb-20 text-white sm:pt-32 sm:pb-24"
+      className="relative isolate scroll-mt-20 overflow-clip bg-transparent py-20 text-white sm:py-24"
     >
-      {/* Organic blueprint glow pools */}
-      <span
-        aria-hidden="true"
-        className="pointer-events-none absolute -left-[12%] top-[8%] -z-10 h-[60%] w-[46%] rounded-[42%_58%_55%_45%/52%_44%_56%_48%] bg-[#4a73ff]"
-      />
-      <span
-        aria-hidden="true"
-        className="pointer-events-none absolute -right-[14%] -bottom-[6%] -z-10 h-[56%] w-[50%] rounded-[42%_58%_55%_45%/52%_44%_56%_48%] bg-[#2449cc]"
-      />
-
       <div className="mx-auto w-full max-w-7xl px-6 sm:px-10 lg:px-14">
         <SectionHeader
           index="02"
           eyebrow="DOMAINS"
           title="What we work on"
           description="Four core engineering tracks — click any card, topic chip, or oscilloscope channel to explore its tools and signal."
-          variant="blueprint"
         />
 
         {/* 2x2 Domain Grid + Central Chip Hub */}
@@ -244,8 +233,8 @@ export default function Domains() {
                   tone.card
                 } ${
                   isActive
-                    ? "border-white opacity-100 shadow-[0_20px_44px_-16px_rgba(4,12,24,0.65)] lg:-translate-y-1.5"
-                    : "border-transparent lg:opacity-75 lg:hover:opacity-100"
+                    ? "border-white opacity-100 shadow-[0_22px_48px_-14px_rgba(74,115,255,0.45)] lg:-translate-y-1.5"
+                    : "border-[#8fb8ff]/25 lg:opacity-90 lg:hover:opacity-100"
                 }`}
               >
                 {/* Stretched button keeps nested chip buttons valid HTML */}
@@ -331,13 +320,13 @@ export default function Domains() {
             aria-hidden="true"
             className="pointer-events-none absolute left-1/2 top-1/2 hidden h-[236px] w-[236px] -translate-x-1/2 -translate-y-1/2 lg:block xl:h-[250px] xl:w-[250px]"
           >
-            <span className="absolute left-1/2 -top-[22px] h-[22px] w-0.5 -translate-x-1/2 bg-white/80" />
-            <span className="absolute left-1/2 -bottom-[22px] h-[22px] w-0.5 -translate-x-1/2 bg-white/80" />
-            <span className="absolute -left-[22px] top-1/2 h-0.5 w-[22px] -translate-y-1/2 bg-white/80" />
-            <span className="absolute -right-[22px] top-1/2 h-0.5 w-[22px] -translate-y-1/2 bg-white/80" />
+            <span className="absolute left-1/2 -top-[22px] h-[22px] w-0.5 -translate-x-1/2 bg-[#8fb8ff]/55" />
+            <span className="absolute left-1/2 -bottom-[22px] h-[22px] w-0.5 -translate-x-1/2 bg-[#8fb8ff]/55" />
+            <span className="absolute -left-[22px] top-1/2 h-0.5 w-[22px] -translate-y-1/2 bg-[#8fb8ff]/55" />
+            <span className="absolute -right-[22px] top-1/2 h-0.5 w-[22px] -translate-y-1/2 bg-[#8fb8ff]/55" />
 
-            <span className="absolute inset-0 rounded-full border-2 border-white/70" />
-            <span className="absolute inset-6 rounded-full border-2 border-dotted border-white/60" />
+            <span className="absolute inset-0 rounded-full border-2 border-[#8fb8ff]/45" />
+            <span className="absolute inset-6 rounded-full border-2 border-dotted border-[#8fb8ff]/40" />
 
             <div
               style={{
@@ -369,9 +358,9 @@ export default function Domains() {
         </div>
 
         {/* Live Signal Scope Telemetry Strip */}
-        <div className="sc-scope-grid mt-8 overflow-hidden rounded-[24px] border border-white/15 shadow-[0_18px_40px_-14px_rgba(4,12,24,0.7)] ring-4 ring-[#12214f]/80 sm:mt-10">
+        <div className="sc-scope-grid mt-8 overflow-hidden rounded-[24px] border border-[#8fb8ff]/25 shadow-[0_20px_46px_-14px_rgba(0,0,0,0.78)] ring-1 ring-[#4a73ff]/25 sm:mt-10">
           {/* Top Scope Bar */}
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 bg-[#070d1c]/90 px-5 py-3 sm:px-6">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#8fb8ff]/15 bg-[#0b1224]/95 px-5 py-3 sm:px-6">
             <div className="flex items-center gap-3">
               <span
                 aria-hidden="true"
@@ -489,7 +478,7 @@ export default function Domains() {
           </div>
 
           {/* Topic Detail / Workflow Action Footer */}
-          <div className="flex flex-col gap-3 border-t border-white/10 bg-[#070d1c]/90 px-5 py-3.5 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+          <div className="flex flex-col gap-3 border-t border-[#8fb8ff]/15 bg-[#0b1224]/95 px-5 py-3.5 sm:flex-row sm:items-center sm:justify-between sm:px-6">
             {activeChipInfo ? (
               <div className="flex flex-wrap items-center gap-2.5 text-sm">
                 <span className="font-mono-tech rounded-md bg-[#ffc93c]/15 px-2 py-0.5 text-[11px] tracking-wider text-[#ffc93c] uppercase">
