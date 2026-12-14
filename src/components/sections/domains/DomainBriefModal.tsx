@@ -50,7 +50,7 @@ export default function DomainBriefModal({
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="relative max-h-[90svh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-[#1E293B] bg-[#0B111E] text-[#f4f7fa] shadow-[0_24px_80px_rgba(0,0,0,0.75)]"
+        className="relative max-h-[90svh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-[#8fb8ff]/22 bg-[#0b1224] text-[#f4f7fa] shadow-[0_24px_80px_rgba(0,0,0,0.75)]"
       >
         {/* Header */}
         <div className="flex items-start justify-between gap-4 border-b border-[#1E293B] px-6 py-5 sm:px-7">

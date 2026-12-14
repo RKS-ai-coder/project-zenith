@@ -1,12 +1,13 @@
 @import "tailwindcss";
 
 :root {
-  --sc-ink: #040c18;
+  --sc-ink: #080c17;
   --sc-ink-card: #0b1020;
   --sc-navy: #12214f;
   --sc-blue: #2f5bff;
   --sc-blue-glow: #4a73ff;
   --sc-sky: #7bc4fa;
+  --sc-wafer-mist: #8fb8ff;
   --sc-yellow: #ffc93c;
   --sc-gold: #f5d565;
   --sc-amber: #ff9f1c;
@@ -40,7 +41,56 @@ body {
   font-family: var(--font-mono);
 }
 
-/* Subtle PCB dot-matrix background used across technical sections */
+/* Live Silicon Fab 48px hairline grid & pointer copper reflection */
+.sc-fab-grid {
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+
+@keyframes sc-header-packet {
+  0% {
+    transform: translateX(-100%);
+    opacity: 0;
+  }
+  10% {
+    opacity: 1;
+  }
+  88% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(100cqw);
+    opacity: 0;
+  }
+}
+
+.sc-header-packet {
+  opacity: 0;
+  transform: translateX(-100%);
+}
+
+.group\/header:hover .sc-header-packet {
+  animation: sc-header-packet 720ms cubic-bezier(0.25, 0.85, 0.35, 1) forwards;
+}
+
+.sc-copper-sheen {
+  background: radial-gradient(
+    240px circle at var(--mx, -999px) var(--my, -999px),
+    rgba(255, 201, 60, 0.045),
+    rgba(47, 91, 255, 0.025) 45%,
+    transparent 75%
+  );
+}
+
+@media (pointer: coarse) {
+  .sc-copper-sheen {
+    display: none;
+  }
+}
+
+/* Subtle PCB dot-matrix utility (kept for isolated card surfaces if needed) */
 .sc-dot-grid {
   background-image: radial-gradient(
     rgba(255, 255, 255, 0.1) 1px,
@@ -66,10 +116,11 @@ body {
 
 .sc-wave-animate {
   animation: sc-wave-scroll 7s linear infinite;
+}
 
 @theme {
   /* Palette: ink leads, blue second, yellow and amber as accents */
-  --color-ink: #10151d;
+  --color-ink: #080c17;
   --color-ink2: #18202b;
   --color-line: #2c3949;
   --color-navy: #14304e;
@@ -114,9 +165,7 @@ body {
 }
 
 body {
-  background-color: var(--color-ink);
-  background-image: var(--dots);
-  background-size: 24px 24px;
+  background-color: #080c17;
   color: var(--color-text);
   font-family: var(--font-sans);
   line-height: 1.6;
