@@ -230,3 +230,28 @@ html {
     transition: none !important;
   }
 }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: #060914; }
+.circuit-vault {
+  background-color: #070b18;
+  background-image: linear-gradient(rgba(123,196,250,.075) 1px,transparent 1px), linear-gradient(90deg,rgba(123,196,250,.075) 1px,transparent 1px), radial-gradient(circle at 65% 22%,rgba(57,91,246,.16),transparent 30rem);
+  background-size: 48px 48px,48px 48px,auto;
+}
+.event-card { background: linear-gradient(145deg,#3862fa,#293dd4 68%,#1a2a9f); box-shadow: 0 28px 90px rgba(24,47,185,.35),inset 1px 1px rgba(255,255,255,.12); }
+.event-card::before { content:""; position:absolute; inset:0 auto 0 0; width:19%; border-radius:inherit; background:rgba(255,255,255,.045); }
+.achievement-card { background:linear-gradient(145deg,#0f1c38,#091125); box-shadow:0 28px 90px rgba(0,0,0,.28),inset 1px 1px rgba(255,255,255,.09); }
+.achievement-card-2 { background:linear-gradient(145deg,#f5ce57,#e8a936); color:#111827; }
+.achievement-card-3 { background:linear-gradient(145deg,#2768ed,#1838b4); }
+.achievement-card-4 { background:linear-gradient(145deg,#7447d9,#40228d); }
+.vault-door { background-color:#0a254d; background-image:radial-gradient(circle at 28px 28px,rgba(123,196,250,.45) 0 2px,transparent 3px),linear-gradient(rgba(123,196,250,.11) 1px,transparent 1px),linear-gradient(90deg,rgba(123,196,250,.11) 1px,transparent 1px),linear-gradient(145deg,#103973 0%,#0a254d 52%,#061836 100%); background-size:96px 96px,96px 96px,96px 96px,auto; box-shadow:inset 0 0 90px rgba(4,12,28,.65),inset 0 0 0 1px rgba(123,196,250,.16); }
+.vault-door::before,.vault-door::after { content:""; position:absolute; left:24px; right:24px; height:1px; background:linear-gradient(90deg,transparent,rgba(143,184,255,.38),transparent); box-shadow:0 0 16px rgba(70,111,255,.28); }
+.vault-door::before { top:32px; }.vault-door::after { bottom:32px; }
+.vault-door-left { border-right:2px solid rgba(143,184,255,.4); box-shadow:inset -26px 0 50px rgba(34,69,170,.13); }.vault-door-right { border-left:2px solid rgba(143,184,255,.4); box-shadow:inset 26px 0 50px rgba(34,69,170,.13); }
+.vault-lock { background-image:radial-gradient(circle,transparent 42%,rgba(123,196,250,.08) 43%,transparent 45%),repeating-conic-gradient(from 0deg,rgba(123,196,250,.15) 0deg 2deg,transparent 2deg 18deg); }
+.vault-ring { animation:vault-spin 12s linear infinite; }.vault-ring-reverse { animation:vault-spin 8s linear infinite reverse; }
+@keyframes vault-spin { to { transform:rotate(360deg); } }
+.chip-core { position:relative; }
+.chip-core::before,.chip-core::after { content:""; position:absolute; top:7px; bottom:7px; width:10px; background:repeating-linear-gradient(0deg,transparent 0 5px,#7bc4fa 5px 7px,transparent 7px 11px); opacity:.75; }
+.chip-core::before { right:100%; }.chip-core::after { left:100%; }
+.vault-card-1 { background:#315af2; color:white; }.vault-card-2 { background:#f5bd37; }.vault-card-3 { background:#edf1fb; }.vault-card-4 { background:#8755df; color:white; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior:auto; } }

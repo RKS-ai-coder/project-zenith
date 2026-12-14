@@ -8,11 +8,12 @@ import { useSiliconFab } from "@/components/background/SiliconFabContext";
 import logoImg from "@/assets/images/logo.jpeg";
 
 const navLinks = [
+  { label: "Home", href: "#home" },
   { label: "About", href: "#about" },
   { label: "Domains", href: "#domains" },
   { label: "Projects", href: "#projects" },
-  { label: "Achievements", href: "#achievements" },
   { label: "Events", href: "#events" },
+  { label: "Achievements", href: "#achievements" },
   { label: "Team", href: "#team" },
 ];
 
@@ -40,30 +41,43 @@ export default function Navbar() {
 
     if (elements.length === 0) return;
 
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const visible = entries
-          .filter((entry) => entry.isIntersecting)
-          .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
+    let frame = 0;
+    const updateActiveSection = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        const marker = window.scrollY + window.innerHeight * 0.38;
+        const ordered = [...elements].sort(
+          (a, b) =>
+            a.getBoundingClientRect().top + window.scrollY -
+            (b.getBoundingClientRect().top + window.scrollY),
+        );
+        let current = ordered[0]?.id ?? "home";
 
-        if (visible.length > 0) {
-          setActiveId(visible[0].target.id);
-        } else if (window.scrollY < 200) {
-          setActiveId("");
+        for (const section of ordered) {
+          const top = section.getBoundingClientRect().top + window.scrollY;
+          if (marker >= top) current = section.id;
+          else break;
         }
-      },
-      {
-        rootMargin: "-25% 0px -55% 0px",
-        threshold: [0.1, 0.25, 0.5],
-      },
-    );
 
-    elements.forEach((el) => observer.observe(el));
-    return () => observer.disconnect();
+        setActiveId(current);
+      });
+    };
+
+    updateActiveSection();
+    window.addEventListener("scroll", updateActiveSection, { passive: true });
+    window.addEventListener("resize", updateActiveSection);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", updateActiveSection);
+      window.removeEventListener("resize", updateActiveSection);
+    };
   }, []);
 
   return (
-    <header
+    <motion.header
+      initial={{ opacity: 0, y: -18 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
       className={`fixed inset-x-0 top-0 z-50 transition-all duration-300 ${
         scrolled
           ? "border-b border-[#8fb8ff]/18 bg-[#080c17]/92 shadow-[0_14px_34px_-12px_rgba(0,0,0,0.88)] backdrop-blur-xl"
@@ -109,6 +123,7 @@ export default function Navbar() {
               <a
                 key={link.href}
                 href={link.href}
+                onClick={() => setActiveId(link.href.slice(1))}
                 className={`relative rounded-full px-3.5 py-1.5 text-sm font-medium transition-colors ${
                   isActive
                     ? "bg-[#15244a] text-white ring-1 ring-[#8fb8ff]/25"
@@ -190,7 +205,10 @@ export default function Navbar() {
                   <a
                     key={link.href}
                     href={link.href}
-                    onClick={() => setMobileOpen(false)}
+                    onClick={() => {
+                      setActiveId(link.href.slice(1));
+                      setMobileOpen(false);
+                    }}
                     className={`rounded-xl px-4 py-2.5 text-sm font-medium transition-colors ${
                       isActive
                         ? "bg-[#15244a] text-white"
@@ -212,6 +230,6 @@ export default function Navbar() {
           </motion.div>
         )}
       </AnimatePresence>
-    </header>
+    </motion.header>
   );
 }
