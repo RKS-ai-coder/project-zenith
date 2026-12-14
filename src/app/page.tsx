@@ -9,7 +9,7 @@ import {
   Projects,
   Team,
 } from "@/components/sections";
-import Events from "@/components/sections/Events";
+import Events from "@/components/sections/events/Events";
 
 export default function Home() {
   return (
