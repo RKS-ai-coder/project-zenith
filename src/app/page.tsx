@@ -3,14 +3,13 @@ import Footer from "@/components/layout/Footer";
 import PcbSectionDivider from "@/components/ui/PcbSectionDivider";
 import {
   About,
-  Achievements,
   Contact,
   Domains,
-  Events,
   Hero,
   Projects,
   Team,
 } from "@/components/sections";
+import Events from "@/components/sections/Events";
 
 export default function Home() {
   return (
@@ -25,8 +24,6 @@ export default function Home() {
         <Domains />
         <PcbSectionDivider />
         <Projects />
-        <PcbSectionDivider />
-        <Achievements />
         <PcbSectionDivider />
         <Events />
         <PcbSectionDivider />
