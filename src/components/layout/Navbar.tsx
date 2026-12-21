@@ -21,7 +21,7 @@ export default function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [activeId, setActiveId] = useState<string>("");
-  const { clkEnabled, effectiveClk, reducedMotion, toggleClk } = useSiliconFab();
+  const { hideNavbar } = useSiliconFab();
 
   useEffect(() => {
     const syncScroll = () => {
@@ -76,9 +76,12 @@ export default function Navbar() {
   return (
     <motion.header
       initial={{ opacity: 0, y: -18 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-      className={`fixed inset-x-0 top-0 z-50 transition-all duration-300 ${
+      animate={hideNavbar ? { opacity: 0, y: -96 } : { opacity: 1, y: 0 }}
+      transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+      aria-hidden={hideNavbar}
+      className={`fixed inset-x-0 top-0 z-50 transition-[background-color,border-color,box-shadow] duration-300 ${
+        hideNavbar ? "pointer-events-none" : ""
+      } ${
         scrolled
           ? "border-b border-[#8fb8ff]/18 bg-[#080c17]/92 shadow-[0_14px_34px_-12px_rgba(0,0,0,0.88)] backdrop-blur-xl"
           : "border-b border-transparent bg-gradient-to-b from-[#080c17]/80 via-[#080c17]/35 to-transparent"
@@ -142,33 +145,8 @@ export default function Navbar() {
           })}
         </div>
 
-        {/* Right CLK Toggle, CTA & Mobile Menu Toggle */}
+        {/* Right CTA & Mobile Menu Toggle */}
         <div className="flex shrink-0 items-center gap-2.5 sm:gap-3">
-          <button
-            type="button"
-            onClick={toggleClk}
-            disabled={reducedMotion}
-            aria-pressed={effectiveClk}
-            title={
-              reducedMotion
-                ? "CLK disabled by reduced-motion preference"
-                : "Toggle live PCB signal pulses"
-            }
-            className={`inline-flex cursor-pointer items-center gap-2 rounded-full border px-3 py-1.5 font-mono text-[11px] font-medium tracking-[0.14em] uppercase transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${
-              effectiveClk
-                ? "border-[#8fb8ff]/25 bg-[#0e1730]/90 text-[#8fb8ff] hover:border-[#ffc93c]/45 hover:text-white"
-                : "border-white/15 bg-[#0e1730]/90 text-slate-400 hover:border-white/25 hover:text-slate-200"
-            }`}
-          >
-            <span
-              aria-hidden="true"
-              className={`h-1.5 w-1.5 rounded-full transition-colors ${
-                effectiveClk ? "bg-[#ffc93c]" : "bg-slate-500"
-              }`}
-            />
-            <span>{clkEnabled && !reducedMotion ? "CLK: ON" : "CLK: OFF"}</span>
-          </button>
-
           <a
             href="#contact"
             className="hidden rounded-full bg-[#ffc93c] px-5 py-2 text-sm font-semibold text-[#080c17] shadow-[0_4px_18px_rgba(255,201,60,0.22)] transition hover:bg-[#ffd866] sm:inline-flex"

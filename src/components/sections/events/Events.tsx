@@ -1,356 +1,712 @@
 "use client";
 
-import { motion, useScroll, useTransform, type MotionValue } from "motion/react";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { useSiliconFab } from "@/components/background/SiliconFabContext";
+import { SectionEyebrow } from "@/components/ui/SectionHeader";
+import { ACHIEVEMENTS } from "@/data/achievements";
+import { getEventStatus, orderedEvents } from "@/data/events";
+import Achievements, {
+  AchievementCorridor,
+  SiliconVaultGate,
+} from "../achievements/Achievements";
+import "../achievements/achievementsVault.css";
+import "./events.css";
 
-const events = [
-  { title: "PCB Design & Analog Circuit Design Workshop", copy: "Hands-on schematic design, PCB layout and analog circuit design with industry-standard tools.", date: "October", status: "Upcoming" },
-  { title: "VLSI Guest Lecture Series", copy: "Expert-led conversations on the newest ideas, careers and research shaping chip design.", date: "February", status: "Upcoming" },
-  { title: "Circuit Heist", copy: "Our flagship hardware hackathon at Innovision, open to builders from NIT Rourkela and beyond.", date: "March", status: "Flagship" },
-  { title: "Verilog Design Contest", copy: "A competitive-programming-style sprint focused on Verilog, RTL and digital design.", date: "April", status: "Upcoming" },
-];
+const P1_END = 0.28;
+const P2_END = 0.62;
+const P3_START = P2_END;
 
-const achievements = [
-  ["01", "National Robotics Challenge", "Podium finish for an autonomous navigation system built from the ground up."],
-  ["02", "Best Hardware Build", "Recognised for a compact, reliable embedded solution at a national hackathon."],
-  ["03", "Open-source milestone", "Released reusable electronics resources for student makers and first-time builders."],
-  ["04", "Community impact", "Mentored hundreds of students through workshops, build nights and technical sessions."],
-];
-
-function getEventStatus(date: string) {
-  const now = new Date();
-  const eventMonth = getAcademicMonthPosition(date);
-  const currentMonth = (now.getMonth() + 6) % 12;
-  return eventMonth < currentMonth ? "Completed" : "Upcoming";
+function clamp(val: number, min: number, max: number) {
+  return Math.max(min, Math.min(max, val));
 }
 
-// Academic calendar: July = 1 and June = 12.
-function getAcademicMonthPosition(date: string) {
-  const months = ["january", "february", "march", "april", "may", "june", "july", "august", "september", "october", "november", "december"];
-  const calendarMonth = months.findIndex((month) => date.toLowerCase().startsWith(month));
-  return calendarMonth < 0 ? 0 : (calendarMonth + 6) % 12;
+function easeInOutCubic(t: number) {
+  return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 }
 
-const orderedEvents = [...events].sort(
-  (a, b) => getAcademicMonthPosition(a.date) - getAcademicMonthPosition(b.date),
-);
-
-function VaultCard({ item, index, progress }: { item: string[]; index: number; progress: MotionValue<number> }) {
-  const [isPhone, setIsPhone] = useState(false);
-  useEffect(() => {
-    const media = window.matchMedia("(max-width: 639px)");
-    const update = () => setIsPhone(media.matches);
-    update();
-    media.addEventListener("change", update);
-    return () => media.removeEventListener("change", update);
-  }, []);
-  const center = .17 + index * (.66 / (achievements.length - 1));
-  const travel = isPhone ? 7 : 27;
-  const target = index % 2 === 0 ? -travel : travel;
-  const opacity = useTransform(progress, [center - .17, center - .085, center, center + .085, center + .17], [0, .38, 1, .38, 0]);
-  const scale = useTransform(progress, [center - .17, center, center + .17], [.66, 1, .66]);
-  const x = useTransform(progress, [center - .17, center, center + .17], [`${-target * .45}vw`, `${target}vw`, `${target * .45}vw`]);
-  const y = useTransform(progress, [center - .17, center, center + .17], [index % 2 === 0 ? 55 : -45, 0, index % 2 === 0 ? -45 : 55]);
-  const [number, title, copy] = item;
-  return (
-    <motion.article style={{ opacity, scale, x, y }} className={`vault-card vault-card-${index + 1} absolute left-1/2 top-1/2 flex h-[390px] w-[88vw] max-w-[590px] -translate-x-1/2 -translate-y-1/2 flex-col rounded-2xl p-4 text-[#091020] shadow-2xl sm:h-[480px] sm:w-[min(86vw,590px)] sm:p-7`}>
-      <div className="flex justify-between font-mono text-[10px] font-semibold tracking-[.22em]"><span>AWD-{number}</span><span>[2026]</span></div>
-      <div className="my-3 h-[190px] shrink-0 overflow-hidden rounded-xl border border-black/10 bg-[linear-gradient(145deg,#737b8e,#aab0bd)] p-3 sm:my-4 sm:h-[270px] sm:p-4"><div className="flex h-full items-center justify-center font-mono text-[9px] text-white/70 sm:text-[10px]">[Achievement image or certificate]</div></div>
-      <h3 className="text-lg font-bold sm:text-2xl">{title}</h3><p className="mt-1 line-clamp-3 text-[11px] leading-4 opacity-75 sm:mt-2 sm:text-sm sm:leading-5">{copy}</p>
-    </motion.article>
-  );
-}
-
-const GATE_TRACES = [
-  { d: "M 0 130 H 190 L 265 205 H 430 L 520 295 H 600", color: "#7BC4FA", duration: 3.1, delay: 0 },
-  { d: "M 0 215 H 145 L 220 290 H 395 L 470 365 H 600", color: "#F5D565", duration: 3.8, delay: 0.9 },
-  { d: "M 0 340 H 210 L 270 400 H 460 L 500 440 H 600", color: "#7BC4FA", duration: 2.7, delay: 0.4 },
-  { d: "M 0 465 H 250 L 305 450 H 600", color: "#F5D565", duration: 2.4, delay: 1.3 },
-  { d: "M 0 595 H 170 L 245 520 H 430 L 500 450 H 600", color: "#7BC4FA", duration: 3.4, delay: 0.7 },
-  { d: "M 0 725 H 200 L 285 640 H 445 L 535 550 H 600", color: "#F5D565", duration: 4.0, delay: 1.6 },
-  { d: "M 95 0 V 90 L 165 160 H 360 L 445 245 V 390 L 505 450 H 600", color: "#7BC4FA", duration: 4.2, delay: 0.2 },
-  { d: "M 135 900 V 790 L 210 715 H 390 L 480 625 V 515 L 545 450 H 600", color: "#7BC4FA", duration: 3.9, delay: 1.1 },
-];
-
-const GATE_VIAS: [number, number, string][] = [
-  [190, 130, "#F5D565"],
-  [430, 205, "#7BC4FA"],
-  [220, 290, "#7BC4FA"],
-  [395, 290, "#F5D565"],
-  [270, 400, "#7BC4FA"],
-  [250, 465, "#F5D565"],
-  [245, 520, "#7BC4FA"],
-  [430, 520, "#F5D565"],
-  [285, 640, "#7BC4FA"],
-  [360, 160, "#F5D565"],
-  [390, 715, "#7BC4FA"],
-];
-
-function GatePcbTraces({ side }: { side: "left" | "right" }) {
-  return (
-    <svg
-      viewBox="0 0 600 900"
-      preserveAspectRatio="none"
-      aria-hidden="true"
-      className={`pointer-events-none absolute inset-0 h-full w-full ${
-        side === "right" ? "-scale-x-100" : ""
-      }`}
-    >
-      {/* Base copper/cobalt PCB traces */}
-      <g fill="none" stroke="rgba(123, 196, 250, 0.22)" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-        {GATE_TRACES.map((trace, idx) => (
-          <path key={idx} d={trace.d} />
-        ))}
-      </g>
-
-      {/* Subtle IC pad outlines on PCB */}
-      <g fill="rgba(7, 20, 42, 0.7)" stroke="rgba(123, 196, 250, 0.28)" strokeWidth="1.4">
-        <rect x="135" y="375" width="54" height="54" rx="6" />
-        <rect x="295" y="125" width="44" height="44" rx="5" />
-        <rect x="295" y="705" width="44" height="44" rx="5" />
-      </g>
-
-      {/* Gold & cyan solder vias */}
-      {GATE_VIAS.map(([cx, cy, ringColor], idx) => (
-        <g key={idx}>
-          <circle cx={cx} cy={cy} r="5.5" fill="#07152b" stroke={ringColor} strokeWidth="1.8" />
-          <circle cx={cx} cy={cy} r="1.8" fill={ringColor} />
-        </g>
-      ))}
-
-      {/* Animated light pulses ("signal lights") traveling along traces */}
-      <g fill="none" strokeLinecap="round" strokeLinejoin="round">
-        {GATE_TRACES.map((trace, idx) => (
-          <motion.path
-            key={`pulse-${idx}`}
-            d={trace.d}
-            pathLength={1}
-            stroke={trace.color}
-            strokeWidth="3.2"
-            strokeDasharray="0.11 0.89"
-            initial={{ strokeDashoffset: 0.2 }}
-            animate={{ strokeDashoffset: -0.8 }}
-            transition={{
-              duration: trace.duration,
-              delay: trace.delay,
-              repeat: Infinity,
-              ease: "linear",
-            }}
-            style={{ filter: `drop-shadow(0 0 6px ${trace.color})` }}
-          />
-        ))}
-      </g>
-    </svg>
-  );
-}
-
-function ProgressDot({ index, progress }: { index: number; progress: MotionValue<number> }) {
-  const center = .17 + index * (.66 / (achievements.length - 1));
-  const width = useTransform(progress, [center - .14, center, center + .14], [10, 34, 10]);
-  const backgroundColor = useTransform(progress, [center - .14, center, center + .14], ["#596171", "#f5bd37", "#596171"]);
-  return <motion.span style={{ width, backgroundColor }} className="h-2.5 rounded-full" />;
+function easeOutCubic(t: number) {
+  return 1 - Math.pow(1 - t, 3);
 }
 
 export default function Events() {
-  const [isPhone, setIsPhone] = useState(false);
-  useEffect(() => {
-    const media = window.matchMedia("(max-width: 639px)");
-    const update = () => setIsPhone(media.matches);
-    update();
-    media.addEventListener("change", update);
-    return () => media.removeEventListener("change", update);
+  const [isFlat, setIsFlat] = useState(false);
+  const { setHideNavbar } = useSiliconFab();
+
+  const trackRef = useRef<HTMLElement>(null);
+  const stripRef = useRef<HTMLDivElement>(null);
+  const introRef = useRef<HTMLDivElement>(null);
+  const phase1BarRef = useRef<HTMLDivElement>(null);
+  const phase1FillRef = useRef<HTMLDivElement>(null);
+  const tickRefs = useRef<(HTMLButtonElement | null)[]>([]);
+
+  const eventsHudRef = useRef<HTMLDivElement>(null);
+  const achievementsHudRef = useRef<HTMLDivElement>(null);
+
+  const gateRef = useRef<HTMLDivElement>(null);
+  const leftRailRef = useRef<HTMLDivElement>(null);
+  const rightRailRef = useRef<HTMLDivElement>(null);
+  const leftCoreRef = useRef<HTMLDivElement>(null);
+  const rightCoreRef = useRef<HTMLDivElement>(null);
+  const topLeftDogRef = useRef<HTMLDivElement>(null);
+  const bottomLeftDogRef = useRef<HTMLDivElement>(null);
+  const topRightDogRef = useRef<HTMLDivElement>(null);
+  const bottomRightDogRef = useRef<HTMLDivElement>(null);
+  const dogLedRefs = useRef<(HTMLSpanElement | null)[]>([]);
+  const seamPulseRef = useRef<HTMLDivElement>(null);
+
+  const corridorRef = useRef<HTMLDivElement>(null);
+  const ceilingRef = useRef<HTMLDivElement>(null);
+  const floorRef = useRef<HTMLDivElement>(null);
+  const cardRefs = useRef<(HTMLElement | null)[]>([]);
+  const dotRefs = useRef<(HTMLButtonElement | null)[]>([]);
+  const counterRef = useRef<HTMLSpanElement>(null);
+  const controlsRef = useRef<HTMLDivElement>(null);
+
+  const scrollToProgress = useCallback((targetProgress: number) => {
+    const track = trackRef.current;
+    if (!track) return;
+    const trackTop = track.getBoundingClientRect().top + window.scrollY;
+    const maxScroll = Math.max(track.offsetHeight - window.innerHeight, 1);
+    window.scrollTo({
+      top: trackTop + clamp(targetProgress, 0, 1) * maxScroll,
+      behavior: "smooth",
+    });
   }, []);
-  const eventsRef = useRef<HTMLElement>(null);
-  const gateRef = useRef<HTMLElement>(null);
-  const achievementsRef = useRef<HTMLElement>(null);
-  const { scrollYProgress } = useScroll({ target: eventsRef, offset: ["start start", "end end"] });
-  const { scrollYProgress: gateProgress } = useScroll({ target: gateRef, offset: ["start start", "end end"] });
-  const { scrollYProgress: achievementsProgress } = useScroll({ target: achievementsRef, offset: ["start start", "end end"] });
-  const x = useTransform(scrollYProgress, [0, 0.82], ["0%", isPhone ? "-93%" : "-71%"]);
-  const rail = useTransform(scrollYProgress, [0, 0.82], ["0%", "100%"]);
-  const introOpacity = useTransform(scrollYProgress, [0, 0.055, 0.11], [1, 0, 0]);
-  const introX = useTransform(scrollYProgress, [0, 0.11], ["0%", "-18%"]);
-  const leftGate = useTransform(gateProgress, [0, .28, .75, 1], ["0%", "0%", "-101%", "-101%"]);
-  const rightGate = useTransform(gateProgress, [0, .28, .75, 1], ["0%", "0%", "101%", "101%"]);
-  const gateLabel = useTransform(gateProgress, [0, .24, .48], [1, 1, 0]);
-  const lockScale = useTransform(gateProgress, [0, .26, .48], [1, 1.08, 0.88]);
-  const lockRotate = useTransform(gateProgress, [0, .35], [0, 45]);
-  const vaultGlow = useTransform(gateProgress, [0, .35, .8], [0, .25, 1]);
+
+  const handleSelectEventTick = useCallback(
+    (tickIndex: number) => {
+      // Last tick corresponds to GATE
+      if (tickIndex >= orderedEvents.length) {
+        scrollToProgress(P1_END + 0.01);
+        return;
+      }
+      const frac = (tickIndex + 0.55) / (orderedEvents.length + 1);
+      scrollToProgress(frac * P1_END);
+    },
+    [scrollToProgress],
+  );
+
+  const handleSelectAchievement = useCallback(
+    (index: number) => {
+      const denom = Math.max(ACHIEVEMENTS.length - 1, 1);
+      const targetP = P3_START + (index / denom) * (1 - P3_START);
+      scrollToProgress(targetP);
+    },
+    [scrollToProgress],
+  );
+
+  const setDogLedRef = useCallback(
+    (index: number, el: HTMLSpanElement | null) => {
+      dogLedRefs.current[index] = el;
+    },
+    [],
+  );
+
+  const handleSkipSection = useCallback(() => {
+    const track = trackRef.current;
+    if (!track) return;
+    const nextTop = track.getBoundingClientRect().top + window.scrollY + track.offsetHeight;
+    window.scrollTo({
+      top: nextTop,
+      behavior: isFlat ? "auto" : "smooth",
+    });
+  }, [isFlat]);
+
+  // Detect reduced motion or tall viewports (>1700px) for .flat fallback
+  useEffect(() => {
+    const reducedQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+    const syncFlat = () => {
+      setIsFlat(reducedQuery.matches || window.innerHeight > 1700);
+    };
+
+    syncFlat();
+    reducedQuery.addEventListener("change", syncFlat);
+    window.addEventListener("resize", syncFlat, { passive: true });
+
+    return () => {
+      reducedQuery.removeEventListener("change", syncFlat);
+      window.removeEventListener("resize", syncFlat);
+    };
+  }, []);
+
+  // Unified rAF scroll-progress loop driving P1 -> P2 -> P3
+  useEffect(() => {
+    if (isFlat) {
+      setHideNavbar(false);
+      return;
+    }
+
+    const track = trackRef.current;
+    const strip = stripRef.current;
+    if (!track || !strip) return;
+
+    let vw = window.innerWidth;
+    let vh = window.innerHeight;
+    let stripWidth = strip.scrollWidth;
+    let trackTop = track.getBoundingClientRect().top + window.scrollY;
+    let trackSpan = Math.max(track.offsetHeight - vh, 1);
+
+    let targetP = clamp((window.scrollY - trackTop) / trackSpan, 0, 1);
+    let currentP = targetP;
+    let rafId: number | null = null;
+    let lastActiveDot = -1;
+    let lastActiveTick = -1;
+    let lastUnlatched = false;
+    let lastNavHidden = false;
+
+    const syncNavbarVisibility = () => {
+      const inPinnedSection =
+        window.scrollY >= trackTop - 16 &&
+        window.scrollY <= trackTop + trackSpan + 16;
+      if (inPinnedSection !== lastNavHidden) {
+        lastNavHidden = inPinnedSection;
+        setHideNavbar(inPinnedSection);
+      }
+    };
+
+    const measure = () => {
+      vw = window.innerWidth;
+      vh = window.innerHeight;
+      stripWidth = strip.scrollWidth;
+      trackTop = track.getBoundingClientRect().top + window.scrollY;
+      trackSpan = Math.max(track.offsetHeight - vh, 1);
+      targetP = clamp((window.scrollY - trackTop) / trackSpan, 0, 1);
+    };
+
+    const applyFrame = (p: number) => {
+      const t1 = clamp(p / P1_END, 0, 1);
+      const t2 = clamp((p - P1_END) / (P2_END - P1_END), 0, 1);
+      const t3 = clamp((p - P3_START) / (1 - P3_START), 0, 1);
+
+      // Phase 1: Horizontal strip (Events -> closed Vault Gate dead-center)
+      const maxShift = Math.max(stripWidth - vw, 0);
+      strip.style.transform = `translate3d(${(-t1 * maxShift).toFixed(2)}px, 0, 0)`;
+
+      if (introRef.current) {
+        const introFade = clamp(1 - t1 / 0.16, 0, 1);
+        introRef.current.style.opacity = String(introFade);
+        introRef.current.style.transform = `translate3d(${(-t1 * 120).toFixed(1)}px, 0, 0)`;
+      }
+
+      // Phase 1 bottom progress bar & clickable ticks
+      if (phase1BarRef.current) {
+        const barOpacity = p <= P1_END ? 1 : clamp(1 - t2 / 0.25, 0, 1);
+        phase1BarRef.current.style.opacity = String(barOpacity);
+        phase1BarRef.current.style.pointerEvents = barOpacity > 0.1 ? "auto" : "none";
+      }
+      if (phase1FillRef.current) {
+        phase1FillRef.current.style.width = `${(t1 * 100).toFixed(2)}%`;
+      }
+
+      const activeTick =
+        t1 >= 0.86
+          ? orderedEvents.length
+          : Math.min(
+              orderedEvents.length - 1,
+              Math.floor(t1 * orderedEvents.length * 1.08),
+            );
+      if (activeTick !== lastActiveTick) {
+        lastActiveTick = activeTick;
+        tickRefs.current.forEach((btn, idx) => {
+          if (!btn) return;
+          if (idx === activeTick) {
+            btn.dataset.active = "true";
+          } else {
+            delete btn.dataset.active;
+          }
+        });
+      }
+
+      // Top-left HUD cross-fade: 04 EVENTS fades before closed monolith gate, 05 ACHIEVEMENTS fades in as gate parts
+      const evOpacity =
+        t1 >= 0.85 ? clamp(1 - (t1 - 0.85) / 0.14, 0, 1) : 1;
+      const achOpacity = clamp((t2 - 0.52) / 0.35, 0, 1);
+      if (eventsHudRef.current) {
+        eventsHudRef.current.style.opacity = String(evOpacity);
+        eventsHudRef.current.style.pointerEvents = evOpacity > 0.3 ? "auto" : "none";
+      }
+      if (achievementsHudRef.current) {
+        achievementsHudRef.current.style.opacity = String(achOpacity);
+        achievementsHudRef.current.style.pointerEvents = achOpacity > 0.3 ? "auto" : "none";
+      }
+
+      // Phase 2: Split-Offset ENIG Gold & Obsidian Monolith Gate (2-stage choreography)
+      // Stage 1 (0% -> 34%): Bevel seam continuity pulse + perimeter dog unlatch
+      const s1 = clamp(t2 / 0.34, 0, 1);
+      const pulseAlpha =
+        t2 <= 0.005 || t2 >= 0.35 ? 0 : Math.sin(s1 * Math.PI);
+      const pulseY = -100 + s1 * (vh + 130);
+      const dogRetract = easeOutCubic(s1) * 34;
+      const isUnlatched = t2 >= 0.16;
+
+      if (seamPulseRef.current) {
+        seamPulseRef.current.style.opacity = pulseAlpha.toFixed(3);
+        seamPulseRef.current.style.transform = `translate3d(-50%, ${pulseY.toFixed(1)}px, 0)`;
+      }
+      if (topLeftDogRef.current) {
+        topLeftDogRef.current.style.transform = `translate3d(${(-dogRetract).toFixed(1)}px, 0, 0)`;
+      }
+      if (bottomLeftDogRef.current) {
+        bottomLeftDogRef.current.style.transform = `translate3d(${(-dogRetract).toFixed(1)}px, 0, 0)`;
+      }
+      if (topRightDogRef.current) {
+        topRightDogRef.current.style.transform = `translate3d(${dogRetract.toFixed(1)}px, 0, 0)`;
+      }
+      if (bottomRightDogRef.current) {
+        bottomRightDogRef.current.style.transform = `translate3d(${dogRetract.toFixed(1)}px, 0, 0)`;
+      }
+
+      if (isUnlatched !== lastUnlatched) {
+        lastUnlatched = isUnlatched;
+        dogLedRefs.current.forEach((led) => {
+          if (!led) return;
+          if (isUnlatched) {
+            led.style.backgroundColor = "#4a73ff";
+            led.style.boxShadow = "0 0 8px rgba(74, 115, 255, 0.9)";
+          } else {
+            led.style.backgroundColor = "#ffc93c";
+            led.style.boxShadow = "none";
+          }
+        });
+      }
+
+      // Stage 2 (34% -> 100%): Staggered multi-plane parting
+      const s2 = clamp((t2 - 0.34) / 0.66, 0, 1);
+      const coreT = easeInOutCubic(clamp(s2 / 0.92, 0, 1));
+      const railT = easeInOutCubic(clamp((s2 - 0.06) / 0.94, 0, 1));
+
+      if (leftCoreRef.current) {
+        leftCoreRef.current.style.transform = `translate3d(${(-coreT * 112).toFixed(2)}%, 0, 0)`;
+      }
+      if (rightCoreRef.current) {
+        rightCoreRef.current.style.transform = `translate3d(${(coreT * 112).toFixed(2)}%, 0, 0)`;
+      }
+      if (leftRailRef.current) {
+        leftRailRef.current.style.transform = `translate3d(${(-railT * 102).toFixed(2)}%, 0, 0)`;
+      }
+      if (rightRailRef.current) {
+        rightRailRef.current.style.transform = `translate3d(${(railT * 102).toFixed(2)}%, 0, 0)`;
+      }
+      if (gateRef.current) {
+        const gateDone = t2 >= 0.985;
+        gateRef.current.style.visibility = gateDone ? "hidden" : "visible";
+        gateRef.current.style.pointerEvents = gateDone ? "none" : "auto";
+      }
+
+      // Phase 3: 3D Perspective Achievements Corridor
+      const corridorVisible = p >= P1_END ? clamp((t2 - 0.34) / 0.25, 0, 1) : 0;
+      if (corridorRef.current) {
+        corridorRef.current.style.opacity = String(corridorVisible.toFixed(3));
+        corridorRef.current.style.pointerEvents = t2 >= 0.85 ? "auto" : "none";
+      }
+
+      const count = ACHIEVEMENTS.length;
+      const cam = t3 * (count - 1);
+
+      if (floorRef.current) {
+        floorRef.current.style.backgroundPosition = `0px ${(cam * 180).toFixed(1)}px`;
+      }
+      if (ceilingRef.current) {
+        ceilingRef.current.style.backgroundPosition = `0px ${(-cam * 180).toFixed(1)}px`;
+      }
+
+      const isDesktop = vw >= 768;
+      const maxLaneX = isDesktop ? Math.min(vw * 0.145, 185) : 0;
+
+      for (let i = 0; i < count; i += 1) {
+        const card = cardRefs.current[i];
+        if (!card) continue;
+
+        const rel = i - cam;
+        const side = i % 2 === 0 ? -1 : 1;
+
+        let opacity = 1;
+        if (rel > 2.6 || rel < -0.75) {
+          opacity = 0;
+        } else if (rel > 1.75) {
+          opacity = clamp((2.6 - rel) / 0.85, 0, 1);
+        } else if (rel < -0.15) {
+          opacity = clamp(1 - (-0.15 - rel) / 0.6, 0, 1);
+        }
+
+        const z = rel >= 0 ? -rel * 580 : -rel * 320;
+        const xSpread =
+          rel >= 0
+            ? clamp(1 - rel * 0.24, 0.16, 1)
+            : 1 + Math.abs(rel) * 0.52;
+        const x = side * maxLaneX * xSpread;
+        const yOffset = (i % 2 === 0 ? -4 : 6) - rel * 14;
+        const rotY = isDesktop
+          ? side * (rel >= 0 ? -7 - Math.min(rel, 1.5) * 4 : -12)
+          : 0;
+
+        card.style.opacity = opacity.toFixed(3);
+        card.style.zIndex = String(Math.round(100 - rel * 10));
+        card.style.transform = `translate3d(calc(-50% + ${x.toFixed(1)}px), calc(-50% + ${yOffset.toFixed(1)}px), ${z.toFixed(1)}px) rotateY(${rotY.toFixed(2)}deg)`;
+      }
+
+      if (controlsRef.current) {
+        const controlsOpacity = t2 >= 0.72 ? clamp((t2 - 0.72) / 0.25, 0, 1) : 0;
+        controlsRef.current.style.opacity = String(controlsOpacity.toFixed(3));
+        controlsRef.current.style.pointerEvents =
+          controlsOpacity > 0.4 ? "auto" : "none";
+      }
+
+      const activeIdx = clamp(Math.round(cam), 0, count - 1);
+      if (activeIdx !== lastActiveDot) {
+        lastActiveDot = activeIdx;
+        dotRefs.current.forEach((dot, idx) => {
+          if (!dot) return;
+          if (idx === activeIdx) {
+            dot.style.width = "28px";
+            dot.style.backgroundColor = "#ffc93c";
+          } else {
+            dot.style.width = "8px";
+            dot.style.backgroundColor = "rgba(143, 184, 255, 0.35)";
+          }
+        });
+        if (counterRef.current) {
+          counterRef.current.textContent = `${String(activeIdx + 1).padStart(2, "0")} / ${String(count).padStart(2, "0")}`;
+        }
+      }
+    };
+
+    const tick = () => {
+      const diff = targetP - currentP;
+      if (Math.abs(diff) < 0.00025) {
+        currentP = targetP;
+        applyFrame(currentP);
+        rafId = null;
+        return;
+      }
+      const lerp =
+        currentP >= P1_END && currentP <= P2_END ? 0.13 : 0.22;
+      currentP += diff * lerp;
+      applyFrame(currentP);
+      rafId = window.requestAnimationFrame(tick);
+    };
+
+    const scheduleTick = () => {
+      trackTop = track.getBoundingClientRect().top + window.scrollY;
+      targetP = clamp((window.scrollY - trackTop) / trackSpan, 0, 1);
+      syncNavbarVisibility();
+      if (rafId === null) {
+        rafId = window.requestAnimationFrame(tick);
+      }
+    };
+
+    const handleResize = () => {
+      measure();
+      syncNavbarVisibility();
+      currentP = targetP;
+      applyFrame(currentP);
+    };
+
+    const ro = new ResizeObserver(handleResize);
+    ro.observe(strip);
+
+    measure();
+    syncNavbarVisibility();
+    applyFrame(currentP);
+    window.addEventListener("scroll", scheduleTick, { passive: true });
+    window.addEventListener("resize", handleResize, { passive: true });
+
+    return () => {
+      ro.disconnect();
+      window.removeEventListener("scroll", scheduleTick);
+      window.removeEventListener("resize", handleResize);
+      if (rafId !== null) window.cancelAnimationFrame(rafId);
+      setHideNavbar(false);
+    };
+  }, [isFlat, setHideNavbar]);
+
+  const upcomingCount = orderedEvents.filter(
+    (ev) => getEventStatus(ev.date) === "Upcoming",
+  ).length;
+  const completedCount = orderedEvents.length - upcomingCount;
+
+  // Accessible & tall-viewport static fallback (.flat)
+  if (isFlat) {
+    return (
+      <section
+        id="events"
+        className="sc-vault-track flat scroll-mt-20 py-20 text-[#f4f7fa] sm:py-24"
+      >
+        <div className="mx-auto w-full max-w-7xl px-6 sm:px-10 lg:px-14">
+          {/* 04 / EVENTS */}
+          <div className="mb-12">
+            <SectionEyebrow index="04" eyebrow="EVENTS" />
+            <div className="mt-6 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+              <div className="flex items-stretch gap-4 sm:gap-5">
+                <span
+                  aria-hidden="true"
+                  className="w-[3px] shrink-0 rounded-full bg-gradient-to-b from-[#ffc93c] via-[#4a73ff] to-transparent"
+                />
+                <h2 className="font-display text-4xl font-bold tracking-[-0.03em] text-[#f4f7fa] sm:text-5xl lg:text-[3.5rem] lg:leading-[1.04]">
+                  Events<span className="text-[#8fb8ff]">.</span>
+                </h2>
+              </div>
+              <p className="font-mono text-xs text-[#b8c2dc]">
+                {upcomingCount} upcoming · {completedCount} completed
+              </p>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 gap-6 min-[600px]:grid-cols-2 min-[900px]:grid-cols-3">
+            {orderedEvents.map((event, index) => {
+              const status = getEventStatus(event.date);
+              return (
+                <article
+                  key={event.title}
+                  className="event-card relative flex min-h-[300px] flex-col overflow-hidden rounded-[24px] border border-white/15 p-6 shadow-2xl"
+                >
+                  <div className="flex items-center justify-between font-mono text-[10px] tracking-[0.22em] uppercase">
+                    <span>Event {String(index + 1).padStart(2, "0")}</span>
+                    <span
+                      className={`rounded-full px-3 py-1 ${
+                        status === "Completed"
+                          ? "bg-slate-200 text-slate-800"
+                          : "bg-[#ffc93c] text-[#0b1020]"
+                      }`}
+                    >
+                      ● {status}
+                    </span>
+                  </div>
+                  <div className="my-auto py-5">
+                    <h3 className="font-display text-2xl font-semibold leading-tight">
+                      {event.title}
+                    </h3>
+                    <p className="mt-3 text-sm leading-relaxed text-blue-50/80">
+                      {event.copy}
+                    </p>
+                  </div>
+                  <p className="font-mono text-[10px] tracking-[0.22em] text-blue-100/80 uppercase">
+                    Date · {event.date}
+                  </p>
+                </article>
+              );
+            })}
+          </div>
+
+          {/* 05 / ACHIEVEMENTS */}
+          <Achievements />
+        </div>
+      </section>
+    );
+  }
 
   return (
-    <div className="circuit-vault text-white">
-      <section id="events" ref={eventsRef} className="relative h-[460vh]">
-        <div className="sticky top-0 flex h-screen flex-col overflow-hidden px-6 pb-8 pt-24 sm:px-10 lg:px-14">
-          <div className="mx-auto flex w-full max-w-7xl items-start justify-between font-mono text-[10px] uppercase tracking-[.28em] text-slate-400 sm:text-xs">
-            <div><span className="text-[#F5D565]">04 / Events</span><p className="mt-3 normal-case tracking-normal">4 upcoming · scroll to explore</p></div>
-            <span className="hidden text-right sm:block">Short Circuit<br />NIT Rourkela</span>
+    <section
+      id="events"
+      ref={trackRef}
+      className="sc-vault-track scroll-mt-0 text-[#f4f7fa]"
+    >
+      {/* Anchor marker for Navbar #achievements link & scroll-spy */}
+      <div
+        id="achievements"
+        aria-hidden="true"
+        className="pointer-events-none absolute right-0 left-0"
+        style={{
+          top: `calc(${P3_START} * (100% - 100vh))`,
+          height: `calc(${1 - P3_START} * (100% - 100vh) + 100vh)`,
+        }}
+      />
+
+      <div className="sc-vault-pin">
+        {/* Top-Left Cross-Fading Section Header + Top-Right SKIP Control */}
+        <div className="pointer-events-none absolute inset-x-0 top-6 z-40 sm:top-8">
+          <div className="mx-auto flex w-full max-w-7xl items-start justify-between gap-4 px-6 sm:px-10 lg:px-14">
+            <div className="relative h-14 min-w-0 flex-1">
+              {/* Phase 1 Header */}
+              <div ref={eventsHudRef} className="pointer-events-auto absolute inset-0">
+                <SectionEyebrow index="04" eyebrow="EVENTS" />
+                <p className="mt-2 truncate font-mono text-[11px] tracking-[0.08em] text-[#b8c2dc]">
+                  {upcomingCount} upcoming · {completedCount} completed
+                </p>
+              </div>
+
+              {/* Phase 2/3 Header */}
+              <div
+                ref={achievementsHudRef}
+                style={{ opacity: 0, pointerEvents: "none" }}
+                className="absolute inset-0"
+              >
+                <SectionEyebrow index="05" eyebrow="ACHIEVEMENTS" />
+                <p className="mt-2 truncate font-mono text-[11px] tracking-[0.08em] text-[#b8c2dc]">
+                  Club Milestones &amp; Honours
+                </p>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              onClick={handleSkipSection}
+              className="sc-vault-btn pointer-events-auto mt-0.5 shrink-0 cursor-pointer rounded-full border border-[#8fb8ff]/25 bg-[#0b1020]/75 px-3.5 py-1.5 font-mono text-[11px] font-medium tracking-[0.14em] text-[#8fb8ff] uppercase backdrop-blur-md transition-colors hover:border-[#ffc93c]/50 hover:text-[#ffc93c]"
+            >
+              SKIP ↓
+            </button>
           </div>
-          <div className="mx-auto flex w-full max-w-7xl flex-1 items-center">
-            <motion.div style={{ opacity: introOpacity, x: introX }} className="w-[76vw] shrink-0 pr-10 sm:w-[42vw] lg:w-[34vw]">
-              <p className="mb-4 font-mono text-xs uppercase tracking-[.3em] text-[#F5D565]">Signal detected</p>
-              <h2 className="text-5xl font-semibold tracking-tight sm:text-7xl">Events<span className="text-[#7BC4FA]">.</span></h2>
-              <p className="mt-5 max-w-sm text-sm leading-7 text-slate-400">Follow the trace through workshops, competitions and nights spent turning ideas into working hardware.</p>
-              <p className="mt-9 font-mono text-[10px] uppercase tracking-[.32em] text-slate-300">Scroll to explore →</p>
-            </motion.div>
-            <motion.div style={{ x }} className="flex shrink-0 items-center gap-5 pr-[20vw] will-change-transform">
-              {orderedEvents.map((event, index) => {
-                const status = getEventStatus(event.date);
-                return (
-                <article key={event.title} className="event-card relative flex h-[52vh] min-h-[360px] w-[82vw] max-w-[520px] shrink-0 flex-col overflow-hidden rounded-[1.75rem] border border-white/15 p-5 shadow-2xl sm:h-[55vh] sm:min-h-[430px] sm:w-[54vw] sm:rounded-[2.25rem] sm:p-9 lg:w-[42vw]">
-                  <div className="flex items-center justify-between font-mono text-[10px] uppercase tracking-[.24em]"><span>Event {String(index + 1).padStart(2, "0")}</span><span className={`rounded-full px-3 py-1 ${status === "Completed" ? "bg-slate-200 text-slate-700" : "bg-[#F5D565] text-[#091327]"}`}>● {status}</span></div>
-                  <div className="my-auto"><h3 className="max-w-md text-xl font-semibold leading-tight sm:text-4xl">{event.title}</h3><p className="mt-4 max-w-md text-xs leading-5 text-blue-50/75 sm:mt-5 sm:text-base sm:leading-7">{event.copy}</p></div>
-                  <p className="font-mono text-[10px] uppercase tracking-[.25em] text-blue-100/80">Date · {event.date}</p>
-                  <span aria-hidden className="absolute -bottom-12 right-4 text-[11rem] font-bold leading-none text-white/[.07]">{index + 1}</span>
-                </article>
-                );
-              })}
-            </motion.div>
-          </div>
-          <div className="mx-auto flex w-full max-w-7xl items-center gap-5 font-mono text-[10px] tracking-[.2em] text-slate-400"><span>01</span><div className="relative h-px flex-1 bg-white/15"><motion.div style={{ width: rail }} className="absolute inset-y-0 left-0 bg-[#F5D565]" /></div><span>GATE</span></div>
         </div>
-      </section>
 
-      <section id="achievements" ref={gateRef} className="relative h-[240vh] scroll-mt-0 bg-[#050a16]">
-        <div className="sticky top-0 h-screen overflow-hidden">
-          {/* Chamber Revealed Behind Gates */}
-          <motion.div
-            style={{ opacity: vaultGlow }}
-            className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(47,91,255,0.45)_0%,rgba(123,196,250,0.12)_28%,transparent_62%)]"
-          />
-          <motion.div
-            style={{ opacity: vaultGlow }}
-            className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-3 text-center"
-          >
-            <span className="h-px w-32 bg-gradient-to-r from-transparent via-[#F5D565]/70 to-transparent sm:w-48" />
-            <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.42em] text-[#7BC4FA] sm:text-xs">
-              Archive Unlocked
-            </p>
-            <p className="font-mono text-[9px] uppercase tracking-[0.28em] text-slate-400">
-              Entering Milestones &amp; Awards
-            </p>
-            <span className="h-px w-32 bg-gradient-to-r from-transparent via-[#7BC4FA]/50 to-transparent sm:w-48" />
-          </motion.div>
+        {/* Phase 3 Layer (behind Vault Doors, reveals as doors part) */}
+        <AchievementCorridor
+          corridorRef={corridorRef}
+          ceilingRef={ceilingRef}
+          floorRef={floorRef}
+          cardRefs={cardRefs}
+          dotRefs={dotRefs}
+          counterRef={counterRef}
+          controlsRef={controlsRef}
+          onSelectAchievement={handleSelectAchievement}
+        />
 
-          {/* Left Gate Door (Blue PCB with Signal Light Pulses) */}
-          <motion.div
-            style={{ x: leftGate }}
-            className="vault-door vault-door-left absolute inset-y-0 left-0 z-10 w-1/2 overflow-hidden"
-          >
-            <GatePcbTraces side="left" />
-            {/* Subtle angled silicon sheen & edge bus */}
-            <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-[#2a64b8]/20 via-transparent to-[#05142e]/45" />
-            <div className="pointer-events-none absolute inset-y-16 right-4 hidden w-px bg-gradient-to-b from-transparent via-[#7BC4FA]/40 to-transparent sm:block" />
-            {/* Interlocking edge teeth & gold accent */}
-            <div className="pointer-events-none absolute top-1/2 right-0 flex -translate-y-1/2 flex-col items-end gap-3">
-              <span className="h-8 w-1.5 rounded-l-sm bg-[#7BC4FA]/60 shadow-[0_0_14px_rgba(123,196,250,0.65)]" />
-              <span className="h-3 w-2.5 rounded-l-sm bg-[#F5D565]/90 shadow-[0_0_14px_rgba(245,213,101,0.7)]" />
-              <span className="h-8 w-1.5 rounded-l-sm bg-[#7BC4FA]/60 shadow-[0_0_14px_rgba(123,196,250,0.65)]" />
-            </div>
-            {/* Corner technical stamp */}
-            <span className="pointer-events-none absolute bottom-20 left-6 hidden font-mono text-[9px] tracking-[0.26em] text-[#8fb8ff]/45 uppercase sm:left-12 sm:block">
-              PCB-GATE // 05-A
-            </span>
-          </motion.div>
+        {/* Phase 1 + Phase 2 Horizontal Strip (Events -> Flush Silicon Vault Gate) */}
+        <div
+          ref={stripRef}
+          className="sc-vault-strip pointer-events-none relative z-20"
+        >
+          {/* Intro + Existing Events Cards */}
+          <div className="pointer-events-auto flex h-full items-center gap-6 pt-12 pb-6 pl-6 pr-[8vw] sm:gap-8 sm:pt-14 sm:pl-10 lg:pl-[max(3.5rem,calc((100vw-80rem)/2+3.5rem))]">
+            <div
+              ref={introRef}
+              className="w-[78vw] max-w-[360px] shrink-0 sm:w-[340px] lg:w-[365px]"
+            >
+              <div className="inline-flex items-center gap-2 font-mono text-[11px] font-medium tracking-[0.22em] text-[#ffc93c] uppercase">
+                <span
+                  aria-hidden="true"
+                  className="h-1.5 w-1.5 rounded-full bg-[#ffc93c]"
+                />
+                <span>Signal detected</span>
+              </div>
 
-          {/* Right Gate Door (Blue PCB with Signal Light Pulses) */}
-          <motion.div
-            style={{ x: rightGate }}
-            className="vault-door vault-door-right absolute inset-y-0 right-0 z-10 w-1/2 overflow-hidden"
-          >
-            <GatePcbTraces side="right" />
-            {/* Subtle angled silicon sheen & edge bus */}
-            <div className="pointer-events-none absolute inset-0 bg-gradient-to-bl from-[#2a64b8]/20 via-transparent to-[#05142e]/45" />
-            <div className="pointer-events-none absolute inset-y-16 left-4 hidden w-px bg-gradient-to-b from-transparent via-[#7BC4FA]/40 to-transparent sm:block" />
-            {/* Interlocking edge teeth & gold accent */}
-            <div className="pointer-events-none absolute top-1/2 left-0 flex -translate-y-1/2 flex-col items-start gap-3">
-              <span className="h-8 w-1.5 rounded-r-sm bg-[#7BC4FA]/60 shadow-[0_0_14px_rgba(123,196,250,0.65)]" />
-              <span className="h-3 w-2.5 rounded-r-sm bg-[#F5D565]/90 shadow-[0_0_14px_rgba(245,213,101,0.7)]" />
-              <span className="h-8 w-1.5 rounded-r-sm bg-[#7BC4FA]/60 shadow-[0_0_14px_rgba(123,196,250,0.65)]" />
-            </div>
-            {/* Corner technical stamp */}
-            <span className="pointer-events-none absolute right-6 bottom-20 hidden font-mono text-[9px] tracking-[0.26em] text-[#8fb8ff]/45 uppercase sm:right-12 sm:block">
-              PCB-GATE // 05-B
-            </span>
-          </motion.div>
+              <div className="mt-4 flex items-stretch gap-4">
+                <span
+                  aria-hidden="true"
+                  className="w-[3px] shrink-0 rounded-full bg-gradient-to-b from-[#ffc93c] via-[#4a73ff] to-transparent"
+                />
+                <h2 className="font-display text-5xl font-bold tracking-[-0.03em] sm:text-6xl lg:text-[4.25rem] lg:leading-[0.98]">
+                  Events<span className="text-[#8fb8ff]">.</span>
+                </h2>
+              </div>
 
-          {/* Gate HUD, Title & Central Silicon Lock */}
-          <motion.div
-            style={{ opacity: gateLabel }}
-            className="pointer-events-none absolute inset-0 z-20 flex flex-col items-center justify-between px-6 py-16 sm:px-12 sm:py-20"
-          >
-            {/* Top Telemetry Bar */}
-            <div className="flex w-full max-w-7xl items-center justify-between font-mono text-[9px] uppercase tracking-[0.26em] text-[#8fb8ff]/70 sm:text-[10px]">
-              <span className="flex items-center gap-2">
-                <span className="h-1.5 w-1.5 bg-[#F5D565]" />
-                SC · SILICON ARCHIVE
-              </span>
-              <span className="flex items-center gap-2 rounded-full border border-[#7bc4fa]/25 bg-[#091327]/70 px-3 py-1 backdrop-blur-sm">
-                <i className="h-1.5 w-1.5 animate-pulse rounded-full bg-[#7bc4fa] shadow-[0_0_12px_rgba(123,196,250,0.9)]" />
-                CORE STANDBY
-              </span>
-            </div>
-
-            {/* Centerpiece Title + Precision Lock */}
-            <div className="relative flex w-full max-w-6xl flex-col items-center justify-center">
-              <p className="mb-3 font-mono text-[10px] font-semibold uppercase tracking-[0.45em] text-[#F5D565]/90 sm:text-xs">
-                05 / Silicon Archive
+              <p className="mt-5 max-w-xs text-sm leading-relaxed text-[#b8c2dc]">
+                Follow the trace through workshops, competitions and nights spent
+                turning ideas into working hardware.
               </p>
 
-              <h2 className="pointer-events-none text-center text-[12vw] font-black uppercase leading-[0.9] tracking-[-0.04em] text-transparent bg-gradient-to-b from-white via-slate-200 to-slate-400/55 bg-clip-text drop-shadow-[0_0_40px_rgba(75,116,255,0.22)] sm:text-[7.5vw] lg:text-[6.25rem]">
-                Achievement Vault
-              </h2>
-
-              {/* Central Rotating Lock Core */}
-              <motion.div
-                style={{ scale: lockScale }}
-                className="vault-lock relative z-10 mt-6 flex h-40 w-40 items-center justify-center rounded-[2rem] border border-[#7bc4fa]/50 bg-[#060c1a]/90 shadow-[0_0_0_8px_rgba(27,55,125,0.18),0_0_65px_rgba(47,91,255,0.35)] backdrop-blur-md sm:mt-8 sm:h-48 sm:w-48"
+              <button
+                type="button"
+                onClick={() => handleSelectEventTick(0)}
+                className="sc-vault-btn mt-7 inline-flex cursor-pointer items-center gap-2 rounded-full border border-[#8fb8ff]/25 bg-[#0e1936]/80 px-4 py-2 font-mono text-[11px] tracking-[0.18em] text-[#8fb8ff] uppercase transition-colors hover:border-[#ffc93c]/55 hover:text-[#ffc93c]"
               >
-                {/* Corner gold micro-accents */}
-                <span className="absolute top-3 left-3 h-1.5 w-1.5 rounded-full bg-[#F5D565]/80" />
-                <span className="absolute top-3 right-3 h-1.5 w-1.5 rounded-full bg-[#F5D565]/80" />
-                <span className="absolute bottom-3 left-3 h-1.5 w-1.5 rounded-full bg-[#F5D565]/80" />
-                <span className="absolute right-3 bottom-3 h-1.5 w-1.5 rounded-full bg-[#F5D565]/80" />
-
-                <span className="vault-ring absolute inset-2.5 rounded-[1.5rem] border border-dashed border-[#7bc4fa]/45" />
-                <motion.span
-                  style={{ rotate: lockRotate }}
-                  className="vault-ring-reverse absolute inset-5 rounded-[1.15rem] border border-[#F5D565]/30"
-                />
-
-                <div className="relative text-center">
-                  <span className="chip-core mx-auto flex h-12 w-12 items-center justify-center rounded-lg border border-[#7bc4fa]/75 bg-[#0d1c3b] shadow-[0_0_24px_rgba(123,196,250,0.35)] sm:h-14 sm:w-14">
-                    <i className="h-4 w-4 rounded-xs border border-[#F5D565]/85 bg-[#F5D565]/15" />
-                  </span>
-                  <span className="mt-3.5 block font-mono text-[8px] uppercase tracking-[0.22em] text-[#7bc4fa] sm:text-[9px] sm:tracking-[0.26em]">
-                    Scroll to Unlock
-                  </span>
-                </div>
-              </motion.div>
+                <span>Scroll to explore</span>
+                <span aria-hidden="true">→</span>
+              </button>
             </div>
 
-            {/* Bottom Telemetry Bar */}
-            <div className="flex w-full max-w-7xl items-center gap-4 font-mono text-[9px] uppercase tracking-[0.24em] text-[#8fb8ff]/65 sm:text-[10px]">
-              <span>01</span>
-              <span className="h-px flex-1 bg-gradient-to-r from-[#8fb8ff]/10 via-[#7bc4fa]/55 to-[#8fb8ff]/10" />
-              <span className="text-[#F5D565]/85">Gate 05</span>
-              <span className="h-px flex-1 bg-gradient-to-r from-[#8fb8ff]/10 via-[#7bc4fa]/55 to-[#8fb8ff]/10" />
-              <span>04</span>
-            </div>
-          </motion.div>
-        </div>
-      </section>
-
-      <section id="achievements-gallery" ref={achievementsRef} className="relative h-[500vh] bg-[#071022]">
-        <div className="sticky top-0 h-[100svh] overflow-hidden px-4 pt-20 sm:h-screen sm:px-10 sm:pt-24 lg:px-14">
-          <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(28deg,transparent_49.85%,rgba(99,132,204,.22)_50%,transparent_50.15%),linear-gradient(-28deg,transparent_49.85%,rgba(99,132,204,.22)_50%,transparent_50.15%),radial-gradient(circle_at_center,rgba(47,85,225,.55),transparent_30%)]" />
-          <div className="relative z-10 font-mono"><p className="text-xs uppercase tracking-[.3em] text-[#F5BD37]">05 / Achievements</p><p className="mt-2 text-xs tracking-[.08em] text-slate-400">{achievements.length} milestones & competition wins</p></div>
-          <div className="absolute inset-0">{achievements.map((item, index) => <VaultCard key={item[1]} item={item} index={index} progress={achievementsProgress} />)}</div>
-          <div className="absolute bottom-8 left-1/2 z-20 flex -translate-x-1/2 items-center gap-2 rounded-full border border-white/15 bg-[#090f20]/90 px-5 py-3 shadow-xl">
-            {achievements.map((item, index) => <ProgressDot key={item[0]} index={index} progress={achievementsProgress} />)}
+            {orderedEvents.map((event, index) => {
+              const status = getEventStatus(event.date);
+              return (
+                <article
+                  key={event.title}
+                  className="event-card relative flex h-[52vh] min-h-[360px] w-[82vw] max-w-[520px] shrink-0 flex-col overflow-hidden rounded-[1.75rem] border border-white/15 p-5 shadow-2xl sm:h-[55vh] sm:min-h-[430px] sm:w-[54vw] sm:rounded-[2.25rem] sm:p-9 lg:w-[42vw]"
+                >
+                  <div className="flex items-center justify-between font-mono text-[10px] tracking-[0.24em] uppercase">
+                    <span>Event {String(index + 1).padStart(2, "0")}</span>
+                    <span
+                      className={`rounded-full px-3 py-1 ${
+                        status === "Completed"
+                          ? "bg-slate-200 text-slate-700"
+                          : "bg-[#F5D565] text-[#091327]"
+                      }`}
+                    >
+                      ● {status}
+                    </span>
+                  </div>
+                  <div className="my-auto">
+                    <h3 className="max-w-md text-xl font-semibold leading-tight sm:text-4xl">
+                      {event.title}
+                    </h3>
+                    <p className="mt-4 max-w-md text-xs leading-5 text-blue-50/75 sm:mt-5 sm:text-base sm:leading-7">
+                      {event.copy}
+                    </p>
+                  </div>
+                  <p className="font-mono text-[10px] tracking-[0.25em] text-blue-100/80 uppercase">
+                    Date · {event.date}
+                  </p>
+                  <span
+                    aria-hidden="true"
+                    className="absolute -bottom-12 right-4 text-[11rem] font-bold leading-none text-white/[0.07]"
+                  >
+                    {index + 1}
+                  </span>
+                </article>
+              );
+            })}
           </div>
-          <span className="absolute bottom-4 right-4 font-mono text-[8px] uppercase tracking-[.18em] text-slate-500 sm:bottom-11 sm:right-10 sm:text-[10px] sm:tracking-[.25em]">Scroll through vault</span>
+
+          {/* Flush Split-Offset ENIG Gold & Obsidian Monolith Gate (100vw x 100vh) */}
+          <SiliconVaultGate
+            gateRef={gateRef}
+            leftRailRef={leftRailRef}
+            rightRailRef={rightRailRef}
+            leftCoreRef={leftCoreRef}
+            rightCoreRef={rightCoreRef}
+            topLeftDogRef={topLeftDogRef}
+            bottomLeftDogRef={bottomLeftDogRef}
+            topRightDogRef={topRightDogRef}
+            bottomRightDogRef={bottomRightDogRef}
+            setDogLedRef={setDogLedRef}
+            seamPulseRef={seamPulseRef}
+          />
         </div>
-      </section>
-    </div>
+
+        {/* Phase 1 Bottom Progress Bar with Clickable Ticks (01..04 + GATE) */}
+        <div
+          ref={phase1BarRef}
+          className="pointer-events-auto absolute inset-x-0 bottom-6 z-30 sm:bottom-8"
+        >
+          <div className="mx-auto flex w-full max-w-7xl items-center gap-4 px-6 font-mono text-[10px] tracking-[0.2em] text-[#b8c2dc] sm:px-10 lg:px-14">
+            <div className="flex items-center gap-2 sm:gap-3">
+              {orderedEvents.map((ev, idx) => (
+                <button
+                  key={ev.title}
+                  ref={(el) => {
+                    tickRefs.current[idx] = el;
+                  }}
+                  type="button"
+                  onClick={() => handleSelectEventTick(idx)}
+                  aria-label={`Jump to Event ${String(idx + 1).padStart(2, "0")}: ${ev.title}`}
+                  className="sc-vault-btn cursor-pointer rounded px-1.5 py-0.5 text-[#b8c2dc]/70 transition-colors hover:text-white data-[active=true]:bg-[#ffc93c]/15 data-[active=true]:text-[#ffc93c]"
+                >
+                  {String(idx + 1).padStart(2, "0")}
+                </button>
+              ))}
+            </div>
+
+            <div className="relative h-px flex-1 bg-white/15">
+              <div
+                ref={phase1FillRef}
+                style={{ width: "0%" }}
+                className="absolute inset-y-0 left-0 bg-[#ffc93c]"
+              />
+            </div>
+
+            <button
+              ref={(el) => {
+                tickRefs.current[orderedEvents.length] = el;
+              }}
+              type="button"
+              onClick={() => handleSelectEventTick(orderedEvents.length)}
+              aria-label="Jump to Silicon Vault Gate"
+              className="sc-vault-btn cursor-pointer rounded px-2 py-0.5 text-[#b8c2dc]/80 transition-colors hover:text-[#ffc93c] data-[active=true]:bg-[#ffc93c]/15 data-[active=true]:text-[#ffc93c]"
+            >
+              GATE
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
   );
 }

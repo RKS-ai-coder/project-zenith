@@ -1,0 +1,16 @@
+/* Events horizontal card visual surface */
+.event-card {
+  background: linear-gradient(145deg, #3862fa, #293dd4 68%, #1a2a9f);
+  box-shadow:
+    0 28px 90px rgba(24, 47, 185, 0.35),
+    inset 1px 1px rgba(255, 255, 255, 0.12);
+}
+
+.event-card::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 19%;
+  border-radius: inherit;
+  background: rgba(255, 255, 255, 0.045);
+}

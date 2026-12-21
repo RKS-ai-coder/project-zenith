@@ -5,11 +5,11 @@ import {
   About,
   Contact,
   Domains,
+  Events,
   Hero,
   Projects,
   Team,
 } from "@/components/sections";
-import Events from "@/components/sections/events/Events";
 
 export default function Home() {
   return (

@@ -18,19 +18,19 @@ export default function Hero() {
         preload="auto"
         poster={heroImg.src}
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 -z-20 h-full w-full object-cover object-[66%_45%] sm:object-[60%_50%] md:object-center"
+        className="pointer-events-none absolute inset-0 -z-20 h-full w-full object-cover object-[66%_45%] brightness-[1.09] contrast-[1.05] saturate-[1.08] sm:object-[60%_50%] md:object-center"
       >
         <source src="/images/HeroVid.mp4" type="video/mp4" />
       </video>
 
-      {/* Contrast Scrims (balanced vertical scrim on mobile, left-focused on desktop) */}
+      {/* Contrast Scrims (balanced brightness while keeping PCB traces clear) */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 -z-10 bg-[#080c17]/40 md:bg-transparent md:bg-gradient-to-r md:from-[#080c17]/95 md:via-[#080c17]/10 md:to-transparent"
+        className="pointer-events-none absolute inset-0 -z-10 bg-[#080c17]/30 md:bg-transparent md:bg-gradient-to-r md:from-[#080c17]/86 md:via-[#080c17]/15 md:via-48% md:to-transparent"
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 -z-10 bg-gradient-to-t from-[#080c17] via-[#080c17]/25 to-[#080c17]/65 md:via-transparent md:to-[#080c17]/45"
+        className="pointer-events-none absolute inset-0 -z-10 bg-gradient-to-t from-[#080c17] via-transparent via-26% to-[#080c17]/36"
       />
 
       {/* Hero Foreground Content */}
