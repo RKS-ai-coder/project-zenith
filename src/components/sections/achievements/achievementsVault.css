@@ -1,0 +1,162 @@
+/* ─── Unified Events → Split-Offset Monolith Gate → 3D Achievements Corridor ─── */
+
+.sc-vault-track {
+  position: relative;
+  height: 510vh;
+}
+
+.sc-vault-pin {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+  overflow: hidden;
+}
+
+.sc-vault-strip {
+  display: flex;
+  height: 100%;
+  width: max-content;
+  align-items: center;
+  will-change: transform;
+}
+
+/* ─── Phase 2: Split-Offset ENIG Gold & Obsidian Monolith Gate ─── */
+.sc-obsidian-rail {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 50%;
+  background-color: #080c17;
+  background-image: repeating-linear-gradient(
+    90deg,
+    rgba(143, 184, 255, 0.03) 0 1px,
+    transparent 1px 24px
+  );
+  will-change: transform;
+  overflow: hidden;
+}
+
+.sc-obsidian-rail.l {
+  left: 0;
+}
+
+.sc-obsidian-rail.r {
+  right: 0;
+}
+
+.sc-gold-core {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  background-color: #ffc93c;
+  background-image:
+    linear-gradient(
+      135deg,
+      rgba(255, 255, 255, 0.28) 0%,
+      transparent 48%,
+      rgba(11, 16, 32, 0.08) 100%
+    ),
+    repeating-linear-gradient(
+      90deg,
+      rgba(11, 16, 32, 0.035) 0 1px,
+      transparent 1px 6px
+    );
+  color: #0b1020;
+  will-change: transform;
+  overflow: hidden;
+}
+
+.sc-gold-core.l {
+  left: 0;
+  right: 50%;
+  border-radius: 0;
+  border-right: 1.5px solid rgba(11, 16, 32, 0.55);
+}
+
+.sc-gold-core.r {
+  left: 50%;
+  right: 0;
+  border-radius: 0;
+  border-left: 1.5px solid rgba(11, 16, 32, 0.55);
+}
+
+.sc-perimeter-dog {
+  position: absolute;
+  width: 34px;
+  height: 18px;
+  background-color: #0b1020;
+  border: 1.5px solid #ffc93c;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  will-change: transform;
+}
+
+/* ─── Phase 3: 3D Perspective Silicon Corridor ─── */
+.sc-corridor-stage {
+  perspective: 900px;
+  perspective-origin: 50% 48%;
+  transform-style: preserve-3d;
+}
+
+.sc-corridor-plane {
+  position: absolute;
+  left: -30%;
+  right: -30%;
+  height: 75vh;
+  background-image:
+    linear-gradient(to right, rgba(143, 184, 255, 0.14) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(143, 184, 255, 0.14) 1px, transparent 1px);
+  background-size: 64px 64px;
+  pointer-events: none;
+}
+
+.sc-corridor-ceiling {
+  top: -12vh;
+  transform-origin: 50% 100%;
+  transform: rotateX(-76deg);
+  -webkit-mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.78) 0%, transparent 92%);
+  mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.78) 0%, transparent 92%);
+}
+
+.sc-corridor-floor {
+  bottom: -12vh;
+  transform-origin: 50% 0%;
+  transform: rotateX(76deg);
+  -webkit-mask-image: linear-gradient(to top, rgba(0, 0, 0, 0.85) 0%, transparent 92%);
+  mask-image: linear-gradient(to top, rgba(0, 0, 0, 0.85) 0%, transparent 92%);
+}
+
+.sc-awd-sheen {
+  background: linear-gradient(
+    130deg,
+    rgba(255, 255, 255, 0.14) 0%,
+    rgba(255, 255, 255, 0.03) 36%,
+    transparent 56%
+  );
+}
+
+/* Keyboard accessibility focus ring across vault controls */
+.sc-vault-btn:focus-visible {
+  outline: 2px solid #ffc93c;
+  outline-offset: 2px;
+}
+
+/* ─── Reduced motion & tall viewport fallback (.flat) ─── */
+.sc-vault-track.flat {
+  height: auto;
+}
+
+.sc-vault-track.flat .sc-vault-pin {
+  position: static;
+  height: auto;
+  overflow: visible;
+}
+
+.sc-vault-track.flat .sc-vault-gate,
+.sc-vault-track.flat .sc-obsidian-rail,
+.sc-vault-track.flat .sc-gold-core,
+.sc-vault-track.flat .sc-corridor-tunnel {
+  display: none;
+}

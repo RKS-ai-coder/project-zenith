@@ -14,7 +14,9 @@ interface SiliconFabContextValue {
   clkEnabled: boolean;
   effectiveClk: boolean;
   reducedMotion: boolean;
+  hideNavbar: boolean;
   toggleClk: () => void;
+  setHideNavbar: (hidden: boolean) => void;
 }
 
 const SiliconFabContext = createContext<SiliconFabContextValue | null>(null);
@@ -22,6 +24,7 @@ const SiliconFabContext = createContext<SiliconFabContextValue | null>(null);
 export function SiliconFabProvider({ children }: { children: ReactNode }) {
   const [clkEnabled, setClkEnabled] = useState(true);
   const [reducedMotion, setReducedMotion] = useState(false);
+  const [hideNavbar, setHideNavbar] = useState(false);
 
   useEffect(() => {
     const media = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -41,9 +44,11 @@ export function SiliconFabProvider({ children }: { children: ReactNode }) {
       clkEnabled,
       effectiveClk: clkEnabled && !reducedMotion,
       reducedMotion,
+      hideNavbar,
       toggleClk,
+      setHideNavbar,
     }),
-    [clkEnabled, reducedMotion, toggleClk],
+    [clkEnabled, hideNavbar, reducedMotion, toggleClk],
   );
 
   return (
