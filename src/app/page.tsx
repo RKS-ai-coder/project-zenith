@@ -6,6 +6,7 @@ import {
   Contact,
   Domains,
   Events,
+  Gallery,
   Hero,
   Projects,
   Team,
@@ -28,6 +29,8 @@ export default function Home() {
         <Events />
         <PcbSectionDivider />
         <Team />
+        <PcbSectionDivider />
+        <Gallery />
         <PcbSectionDivider />
         <Contact />
       </main>

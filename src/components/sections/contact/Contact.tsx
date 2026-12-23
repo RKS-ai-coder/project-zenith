@@ -8,7 +8,7 @@ export default function Contact() {
     >
       <div className="mx-auto w-full max-w-7xl px-6 sm:px-10 lg:px-14">
         <SectionHeader
-          index="07"
+          index="08"
           eyebrow="CONTACT"
           title="Get in touch"
           description="Section ready for content — edit src/components/sections/contact/Contact.tsx to add contact links and inquiry details."
