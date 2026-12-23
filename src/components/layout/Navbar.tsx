@@ -15,6 +15,7 @@ const navLinks = [
   { label: "Events", href: "#events" },
   { label: "Achievements", href: "#achievements" },
   { label: "Team", href: "#team" },
+  { label: "Gallery", href: "#gallery" },
 ];
 
 export default function Navbar() {
