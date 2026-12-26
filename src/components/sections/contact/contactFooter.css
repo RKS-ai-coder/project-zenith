@@ -1,0 +1,357 @@
+/* ─── Contact Us (#contact) & Footer (#footer) Hardware Design System ─── */
+
+:root {
+  --cf-bg: #070b16;
+  --cf-bg-deep: #050812;
+  --cf-surface: #0c1224;
+  --cf-surface-hi: #111932;
+  --cf-panel: #0f1d48;
+  --cf-panel-hi: #142862;
+  --cf-panel-deep: #0a1433;
+  --cf-gold: #ffc93c;
+  --cf-amber: #ff9f1c;
+  --cf-gold-soft: rgba(255, 201, 60, 0.14);
+  --cf-cobalt: #2f5bff;
+  --cf-sky: #8fb8ff;
+  --cf-aqua: #6ee7d8;
+  --cf-danger: #ff6b7a;
+  --cf-text: #f5f7fc;
+  --cf-pale: #dbe4ff;
+  --cf-muted: #9aa7c7;
+  --cf-hairline: rgba(143, 184, 255, 0.14);
+  --cf-hairline-strong: rgba(143, 184, 255, 0.28);
+  --cf-ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Toast entrance */
+@keyframes sc-toast-up {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 10px);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+}
+
+.sc-toast-pill {
+  animation: sc-toast-up 240ms var(--cf-ease-spring) forwards;
+}
+
+/* ─── Contact Info Cards (specular hover glow matching Live Silicon Fab) ─── */
+.sc-info-card {
+  position: relative;
+  overflow: hidden;
+  background: rgba(12, 18, 36, 0.88);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(143, 184, 255, 0.18);
+  box-shadow:
+    inset 0 1px 0 rgba(143, 184, 255, 0.08),
+    0 16px 36px -22px rgba(0, 0, 0, 0.85);
+  transition:
+    border-color 240ms var(--cf-ease-spring),
+    transform 240ms var(--cf-ease-spring),
+    box-shadow 240ms var(--cf-ease-spring);
+}
+
+.sc-info-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    240px circle at var(--mx, 50%) var(--my, 50%),
+    rgba(255, 201, 60, 0.12),
+    rgba(74, 115, 255, 0.06) 48%,
+    transparent 74%
+  );
+  transition: opacity 200ms ease;
+}
+
+.sc-info-card:hover {
+  border-color: rgba(255, 201, 60, 0.45);
+  transform: translateY(-2px);
+}
+
+.sc-info-card:hover::before {
+  opacity: 1;
+}
+
+/* Right Column — Obsidian Signal Bus Module matching site hardware cards */
+.sc-bus-glass {
+  position: relative;
+  border-radius: 22px;
+  background-color: rgba(12, 18, 36, 0.92);
+  background-image:
+    radial-gradient(circle at 88% 12%, rgba(74, 115, 255, 0.16), transparent 52%),
+    radial-gradient(circle at 12% 92%, rgba(255, 201, 60, 0.05), transparent 48%);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(143, 184, 255, 0.18);
+  box-shadow:
+    inset 0 1px 0 rgba(143, 184, 255, 0.1),
+    0 24px 56px -26px rgba(0, 0, 0, 0.88);
+  overflow: hidden;
+}
+
+.sc-bus-glass::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--cf-gold), #2f5bff, var(--cf-sky));
+}
+
+/* Vertical PCB Bus Backbone, Fill & Spark */
+.sc-bus-backbone {
+  position: absolute;
+  width: 2px;
+  background: rgba(143, 184, 255, 0.2);
+  border-radius: 999px;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.sc-bus-fill {
+  position: absolute;
+  inset: 0 0 auto 0;
+  width: 100%;
+  background: linear-gradient(180deg, var(--cf-gold), var(--cf-amber));
+  box-shadow: 0 0 12px rgba(255, 201, 60, 0.65);
+  border-radius: 999px;
+  transition: height 360ms var(--cf-ease-spring);
+}
+
+@keyframes sc-bus-spark-drop {
+  0% {
+    top: -14px;
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    top: calc(100% - 14px);
+    opacity: 0;
+  }
+}
+
+.sc-bus-spark {
+  position: absolute;
+  left: 50%;
+  width: 8px;
+  height: 28px;
+  transform: translateX(-50%);
+  border-radius: 999px;
+  background: linear-gradient(180deg, transparent, #ffffff, var(--cf-gold));
+  box-shadow: 0 0 18px 3px rgba(255, 201, 60, 0.85);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.sc-bus-spark.is-firing {
+  animation: sc-bus-spark-drop 540ms var(--cf-ease-spring) forwards;
+}
+
+/* Via node states */
+.sc-c-via {
+  position: relative;
+  z-index: 2;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #080e22;
+  border: 2px solid rgba(143, 184, 255, 0.38);
+  transition:
+    border-color 220ms ease,
+    background-color 220ms ease,
+    box-shadow 220ms ease,
+    transform 220ms var(--cf-ease-spring);
+}
+
+.sc-c-via.is-focused {
+  border-color: var(--cf-gold);
+  box-shadow: 0 0 0 4px rgba(255, 201, 60, 0.16);
+}
+
+.sc-c-via.is-valid {
+  background: var(--cf-gold);
+  border-color: var(--cf-gold);
+  box-shadow: 0 0 14px rgba(255, 201, 60, 0.65);
+}
+
+.sc-c-via.is-error {
+  border-color: var(--cf-danger);
+  background: rgba(255, 107, 122, 0.25);
+  box-shadow: 0 0 12px rgba(255, 107, 122, 0.55);
+}
+
+.sc-c-arm {
+  height: 2px;
+  width: 14px;
+  background: rgba(143, 184, 255, 0.22);
+  transition: background-color 220ms ease;
+}
+
+.sc-c-arm.is-valid {
+  background: rgba(255, 201, 60, 0.72);
+}
+
+.sc-c-arm.is-error {
+  background: rgba(255, 107, 122, 0.72);
+}
+
+/* Tactile Flip Switch Submit Button */
+@keyframes sc-switch-shake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-7px); }
+  40% { transform: translateX(7px); }
+  60% { transform: translateX(-5px); }
+  80% { transform: translateX(4px); }
+}
+
+.sc-flip-switch {
+  position: relative;
+  width: 212px;
+  height: 52px;
+  border-radius: 999px;
+  border: 1.5px solid rgba(255, 201, 60, 0.62);
+  background: rgba(11, 18, 42, 0.92);
+  transition:
+    background-color 280ms var(--cf-ease-spring),
+    border-color 280ms var(--cf-ease-spring),
+    box-shadow 280ms var(--cf-ease-spring);
+}
+
+.sc-flip-switch.is-shaking {
+  animation: sc-switch-shake 380ms ease;
+}
+
+.sc-flip-switch.is-closed {
+  background: var(--cf-gold);
+  border-color: var(--cf-gold);
+  box-shadow: 0 10px 28px rgba(255, 201, 60, 0.35);
+}
+
+.sc-flip-knob {
+  position: absolute;
+  left: 5px;
+  top: 5px;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--cf-gold);
+  color: #070b16;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition:
+    transform 360ms var(--cf-ease-spring),
+    background-color 240ms ease,
+    color 240ms ease;
+}
+
+.sc-flip-switch:hover:not(.is-closed) .sc-flip-knob {
+  transform: translateX(6px);
+}
+
+.sc-flip-switch.is-closed .sc-flip-knob {
+  transform: translateX(160px);
+  background: #070b16;
+  color: var(--cf-gold);
+}
+
+/* ─── Footer (#footer) ─── */
+.sc-footer {
+  position: relative;
+  z-index: 10;
+  background: linear-gradient(
+    180deg,
+    rgba(8, 12, 23, 0.55) 0%,
+    rgba(5, 8, 18, 0.96) 52%,
+    #050812 100%
+  );
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  color: var(--cf-muted);
+}
+
+@keyframes sc-footer-pulse {
+  from {
+    stroke-dashoffset: 1000;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.sc-footer-trace-glow {
+  stroke-dasharray: 140 860;
+  stroke-dashoffset: 1000;
+  animation: sc-footer-pulse 5.4s linear infinite;
+}
+
+.sc-footer-trace-glow.is-burst {
+  animation: sc-footer-pulse 1.15s var(--cf-ease-spring) 1;
+}
+
+.sc-footer-link {
+  position: relative;
+  display: inline-block;
+  padding-bottom: 2px;
+  transition:
+    color 200ms ease,
+    transform 220ms var(--cf-ease-spring);
+}
+
+.sc-footer-link::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: 1.5px;
+  background: var(--cf-gold);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 240ms var(--cf-ease-spring);
+}
+
+.sc-footer-link:hover {
+  color: var(--cf-text);
+  transform: translateX(3px);
+}
+
+.sc-footer-link:hover::after {
+  transform: scaleX(1);
+}
+
+/* Accessibility focus rings across Contact & Footer */
+.sc-cf-focus:focus-visible {
+  outline: 2px solid var(--cf-gold);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sc-footer-trace-glow,
+  .sc-bus-spark.is-firing,
+  .sc-flip-switch.is-shaking,
+  .sc-toast-pill {
+    animation: none !important;
+  }
+
+  .sc-info-card,
+  .sc-bus-fill,
+  .sc-c-via,
+  .sc-flip-knob,
+  .sc-footer-link,
+  .sc-footer-link::after {
+    transition: none !important;
+  }
+}

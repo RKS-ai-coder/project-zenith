@@ -1,0 +1,306 @@
+/* ─── Pine Gorge Squall Finale (#storm-finale) ─── */
+
+.storm-finale {
+  --flash: 0;
+  --flash-l: 0;
+  --flash-r: 0;
+  --px: 0px;
+  --py: 0px;
+  --tx: 0px;
+  --ty: 0px;
+  position: relative;
+  width: 100%;
+  height: clamp(340px, 34vw, 500px);
+  min-height: 340px;
+  max-height: 520px;
+  overflow: hidden;
+  background: #050812;
+  cursor: crosshair;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+@media (max-width: 640px) {
+  .storm-finale {
+    height: clamp(270px, 58vw, 340px);
+    min-height: 270px;
+    max-height: 340px;
+  }
+}
+
+/* Layer 1 (z-index: 0) — Base Image + Color Grade + Headroom Parallax */
+.storm-bg-fallback {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background:
+    radial-gradient(circle at 24% 26%, rgba(47, 91, 255, 0.28), transparent 54%),
+    radial-gradient(circle at 80% 24%, rgba(255, 195, 60, 0.22), transparent 52%),
+    linear-gradient(135deg, #10244d 0%, #16233d 52%, #3a2614 100%);
+  transform: translate3d(var(--px), var(--py), 0) scale(1.04);
+}
+
+.storm-bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 36%;
+  transform: translate3d(var(--px), var(--py), 0) scale(1.04);
+  transform-origin: center center;
+  filter: brightness(calc(0.90 + var(--flash, 0) * 0.26)) contrast(1.12) saturate(1.12);
+  will-change: transform, filter;
+  pointer-events: none;
+}
+
+/* Layer 1B (z-index: 1) — Subtle Dual-Tone Storm Wash */
+.storm-wash {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(
+    90deg,
+    rgba(16, 42, 98, 0.16) 0%,
+    rgba(5, 8, 18, 0.08) 50%,
+    rgba(92, 54, 14, 0.14) 100%
+  );
+  pointer-events: none;
+  transition: opacity 280ms ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .storm-finale:hover .storm-wash {
+    opacity: 0.92;
+  }
+}
+
+/* Layer 2 (z-index: 2) — High-DPI Weather Canvas */
+.storm-canvas {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+}
+
+/* Layer 3 (z-index: 3) — Gorge-Notched SHORT CIRCUIT Wordmark */
+.storm-title-wrap {
+  position: absolute;
+  left: 50%;
+  top: 57%;
+  z-index: 3;
+  width: max-content;
+  max-width: calc(100% - 1rem);
+  padding: 1.25rem 1.75rem;
+  text-align: center;
+  pointer-events: none;
+  transform: translate3d(calc(-50% + var(--tx)), calc(-50% + var(--ty)), 0);
+  will-change: transform;
+}
+
+.storm-title-scrim {
+  position: absolute;
+  inset: -24% -20%;
+  z-index: -1;
+  background: radial-gradient(
+    ellipse 75% 70% at 50% 50%,
+    rgba(5, 8, 18, 0.30) 0%,
+    transparent 74%
+  );
+  pointer-events: none;
+}
+
+.storm-wordmark {
+  margin: 0;
+  font-family: var(--font-space-grotesk), "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+  font-weight: 700;
+  font-size: clamp(2.15rem, 8.8vw, 7.6rem);
+  letter-spacing: 0.055em;
+  line-height: 1;
+  white-space: nowrap;
+  opacity: calc(0.92 + var(--flash, 0) * 0.08);
+  display: inline-flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 0.26em;
+}
+
+.storm-word-left,
+.storm-word-right {
+  position: relative;
+  display: inline-block;
+}
+
+.storm-word-left {
+  background: linear-gradient(90deg, #c9deff 0%, #f4f7ff 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter:
+    drop-shadow(0 8px 34px rgba(4, 7, 16, 0.78))
+    drop-shadow(0 0 calc(2px + var(--flash-l, 0) * 22px) rgba(143, 184, 255, calc(var(--flash-l, 0) * 0.85)));
+}
+
+.storm-word-right {
+  background: linear-gradient(90deg, #f4f7ff 0%, #ffebb8 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter:
+    drop-shadow(0 8px 34px rgba(4, 7, 16, 0.78))
+    drop-shadow(0 0 calc(2px + var(--flash-r, 0) * 24px) rgba(255, 201, 60, calc(var(--flash-r, 0) * 0.88)));
+}
+
+/* Layer 4 (z-index: 4) — Foreground Gorge Mist Veil & Short Seamless Edge Vignettes */
+@keyframes storm-fog-drift-a {
+  0%, 100% {
+    transform: translate3d(-4%, 0, 0) scaleX(1.06);
+  }
+  50% {
+    transform: translate3d(4%, -4px, 0) scaleX(1.1);
+  }
+}
+
+@keyframes storm-fog-drift-b {
+  0%, 100% {
+    transform: translate3d(5%, 0, 0) scaleX(1.08);
+  }
+  50% {
+    transform: translate3d(-4%, 3px, 0) scaleX(1.04);
+  }
+}
+
+.storm-foreground-fog {
+  position: absolute;
+  left: -10%;
+  right: -10%;
+  bottom: 0;
+  height: 46%;
+  z-index: 4;
+  opacity: 0.36;
+  pointer-events: none;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 32%, #000 84%, transparent 100%);
+  mask-image: linear-gradient(180deg, transparent 0%, #000 32%, #000 84%, transparent 100%);
+}
+
+.storm-fog-band-a,
+.storm-fog-band-b {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.storm-fog-band-a {
+  background:
+    radial-gradient(ellipse 46% 52% at 28% 72%, rgba(205, 222, 248, 0.28), transparent 72%),
+    radial-gradient(ellipse 42% 48% at 72% 76%, rgba(226, 232, 245, 0.24), transparent 70%);
+  animation: storm-fog-drift-a 22s ease-in-out infinite;
+}
+
+.storm-fog-band-b {
+  background:
+    radial-gradient(ellipse 52% 46% at 50% 66%, rgba(214, 226, 248, 0.32), transparent 68%),
+    radial-gradient(ellipse 38% 42% at 84% 64%, rgba(246, 228, 196, 0.16), transparent 72%);
+  animation: storm-fog-drift-b 28s ease-in-out infinite;
+}
+
+.storm-vignette {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  background:
+    linear-gradient(
+      180deg,
+      #050812 0%,
+      rgba(5, 8, 18, 0.52) 10%,
+      rgba(5, 8, 18, 0.12) 22%,
+      transparent 32%
+    ),
+    linear-gradient(
+      0deg,
+      #050812 0%,
+      rgba(5, 8, 18, 0.42) 12%,
+      transparent 28%
+    ),
+    radial-gradient(
+      ellipse 92% 88% at 50% 48%,
+      transparent 58%,
+      rgba(5, 8, 18, 0.50) 100%
+    ),
+    radial-gradient(
+      circle at 100% 100%,
+      rgba(5, 8, 18, 0.72) 0%,
+      transparent 22%
+    );
+}
+
+/* Layer 5 (z-index: 5) — Quiet Fine-Pointer Hover Hint */
+.storm-cue {
+  display: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .storm-cue {
+    position: absolute;
+    top: 18px;
+    right: 24px;
+    z-index: 5;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    border-radius: 999px;
+    border: 1px solid rgba(143, 184, 255, 0.22);
+    background: rgba(5, 8, 18, 0.54);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    padding: 5px 11px;
+    font-family: var(--font-jetbrains-mono), "JetBrains Mono", ui-monospace, monospace;
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.16em;
+    color: rgba(219, 228, 255, 0.86);
+    text-transform: uppercase;
+    opacity: 0;
+    transform: translateY(-3px);
+    transition: opacity 280ms ease, transform 280ms ease;
+    pointer-events: none;
+  }
+
+  .storm-finale:hover .storm-cue {
+    opacity: 0.85;
+    transform: translateY(0);
+  }
+}
+
+/* Reduced Motion Fallback */
+@media (prefers-reduced-motion: reduce) {
+  .storm-finale {
+    cursor: default;
+  }
+
+  .storm-bg,
+  .storm-bg-fallback {
+    transform: scale(1.04);
+    will-change: auto;
+  }
+
+  .storm-title-wrap {
+    transform: translate3d(-50%, -50%, 0);
+    will-change: auto;
+  }
+
+  .storm-fog-band-a,
+  .storm-fog-band-b {
+    animation: none;
+  }
+
+  .storm-cue {
+    display: none !important;
+  }
+}
