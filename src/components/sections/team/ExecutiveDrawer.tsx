@@ -45,11 +45,10 @@ export default function ExecutiveDrawer({
       <div
         aria-hidden={!isOpen}
         onClick={onClose}
-        className={`fixed inset-0 z-[60] bg-[#04070f]/75 backdrop-blur-xs transition-opacity duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-          isOpen
-            ? "pointer-events-auto opacity-100"
-            : "pointer-events-none opacity-0"
-        }`}
+        className={`fixed inset-0 z-[60] bg-[#04070f]/75 backdrop-blur-xs transition-opacity duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${isOpen
+          ? "pointer-events-auto opacity-100"
+          : "pointer-events-none opacity-0"
+          }`}
       />
 
       <aside
@@ -57,9 +56,8 @@ export default function ExecutiveDrawer({
         aria-modal="true"
         aria-labelledby="eb-drawer-name"
         aria-hidden={!isOpen}
-        className={`fixed inset-y-0 right-0 z-[70] flex w-full max-w-[440px] flex-col overflow-y-auto border-l border-[#8fb8ff]/28 bg-[#0c1224] shadow-[-24px_0_60px_rgba(0,0,0,0.65)] transition-transform duration-[360ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
-          isOpen ? "translate-x-0" : "translate-x-full"
-        }`}
+        className={`fixed inset-y-0 right-0 z-[70] flex w-full max-w-[440px] flex-col overflow-y-auto border-l border-[#8fb8ff]/28 bg-[#0c1224] shadow-[-24px_0_60px_rgba(0,0,0,0.65)] transition-transform duration-[360ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${isOpen ? "translate-x-0" : "translate-x-full"
+          }`}
       >
         <div className="flex items-center justify-between border-b border-[#8fb8ff]/14 px-6 py-4">
           <span className="font-mono text-[11px] font-semibold tracking-[0.14em] text-[#8fb8ff] uppercase">
@@ -77,37 +75,17 @@ export default function ExecutiveDrawer({
 
         {member && (
           <div className="flex flex-1 flex-col gap-4 p-6">
-            {/* Portrait or CAD-grid initials fallback */}
-            <div
-              style={{
-                backgroundImage:
-                  "linear-gradient(to right, rgba(143, 184, 255, 0.06) 1px, transparent 1px), linear-gradient(to bottom, rgba(143, 184, 255, 0.06) 1px, transparent 1px), linear-gradient(155deg, #131e3d 0%, #090e1c 100%)",
-                backgroundSize: "26px 26px, 26px 26px, 100% 100%",
-              }}
-              className="relative aspect-[4/3.4] w-full overflow-hidden rounded-[18px] border border-[#8fb8ff]/28"
-            >
-              {showImage ? (
-                // eslint-disable-next-line @next/next/no-img-element
+            {showImage && (
+              <div className="relative aspect-[4/3.4] w-full overflow-hidden rounded-[18px] border border-[#8fb8ff]/28 bg-[#090e1c]">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={member.photo}
                   alt={member.fullName}
                   onError={() => setFailedId(member.id)}
                   className="h-full w-full object-cover object-top"
                 />
-              ) : (
-                <div
-                  aria-hidden="true"
-                  className="flex h-full w-full flex-col items-center justify-center gap-1.5"
-                >
-                  <span className="font-display text-[56px] font-bold leading-none text-[#dbe4ff]">
-                    {member.initials}
-                  </span>
-                  <span className="font-mono text-[10px] tracking-[0.2em] text-[#8fb8ff] uppercase">
-                    PORTRAIT
-                  </span>
-                </div>
-              )}
-            </div>
+              </div>
+            )}
 
             <div className="flex flex-wrap items-center gap-2">
               <span className="rounded-full bg-[#ffc93c] px-3 py-1 font-mono text-[11px] font-semibold tracking-[0.12em] text-[#070b16] uppercase">
