@@ -1,0 +1,387 @@
+/* ─── Section 02: Cohort Blade Accordion (#members) ─── */
+
+.roster-shell {
+  position: relative;
+  border-radius: 24px;
+  border: 1px solid rgba(143, 184, 255, 0.2);
+  background: linear-gradient(
+    165deg,
+    rgba(14, 21, 43, 0.86),
+    rgba(8, 12, 24, 0.94)
+  );
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  padding: 18px 20px;
+  box-shadow: 0 24px 60px -26px rgba(0, 0, 0, 0.88);
+  overflow: hidden;
+}
+
+.roster-shell::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 62%;
+  height: 1.5px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    #ffc93c 35%,
+    #8fb8ff 68%,
+    transparent 100%
+  );
+  pointer-events: none;
+}
+
+/* Accordion Rack */
+.accordion-rack {
+  display: flex;
+  align-items: stretch;
+  gap: 12px;
+  min-height: 600px;
+  width: 100%;
+}
+
+.cohort-blade {
+  position: relative;
+  min-width: 74px;
+  flex: 0.6 1 0%;
+  overflow: hidden;
+  transition: flex-grow 0.62s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.cohort-blade.is-open {
+  flex: 6.8 1 0%;
+  min-width: 0;
+}
+
+@media (max-width: 1020px) {
+  .accordion-rack {
+    flex-direction: column;
+    height: auto;
+  }
+
+  .cohort-blade,
+  .cohort-blade.is-open {
+    flex: none;
+    min-width: 0;
+    width: 100%;
+  }
+}
+
+/* Collapsed Vertical Spine */
+.c-spine {
+  width: 100%;
+  height: 100%;
+  border-radius: 20px;
+  background: rgba(7, 11, 22, 0.72);
+  border: 1px solid rgba(143, 184, 255, 0.16);
+  padding: 14px 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  cursor: pointer;
+  transition:
+    border-color 0.28s ease,
+    background-color 0.28s ease;
+}
+
+.c-spine:hover {
+  border-color: rgba(255, 201, 60, 0.5);
+  background: rgba(12, 18, 36, 0.85);
+}
+
+.c-spine:focus-visible {
+  outline: 2px solid #ffc93c;
+  outline-offset: 2px;
+}
+
+.c-spine-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 34px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(255, 201, 60, 0.14);
+  border: 1px solid rgba(255, 201, 60, 0.45);
+  font-family: var(--font-jetbrains-mono), "JetBrains Mono", monospace;
+  font-size: 11px;
+  font-weight: 600;
+  color: #ffc93c;
+}
+
+.c-spine-label {
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  font-family: var(--font-space-grotesk), "Space Grotesk", sans-serif;
+  font-weight: 700;
+  font-size: 14.5px;
+  letter-spacing: 0.08em;
+  color: #dbe4ff;
+  white-space: nowrap;
+  user-select: none;
+  margin: auto 0;
+}
+
+@media (max-width: 1020px) {
+  .c-spine {
+    height: auto;
+    flex-direction: row;
+    padding: 12px 14px;
+  }
+
+  .c-spine-label {
+    writing-mode: horizontal-tb;
+    transform: none;
+    margin: 0;
+    margin-right: auto;
+  }
+}
+
+/* Expanded Blade Body */
+.c-body {
+  width: 100%;
+  height: 100%;
+  border-radius: 20px;
+  border: 1px solid rgba(255, 201, 60, 0.42);
+  background: linear-gradient(
+    160deg,
+    rgba(16, 24, 48, 0.92),
+    rgba(8, 12, 24, 0.95)
+  );
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.c-mosaic {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-auto-rows: 248px;
+  align-content: start;
+  gap: 13px;
+  flex: 1;
+  min-height: 0;
+}
+
+@media (max-width: 1020px) {
+  .accordion-rack {
+    min-height: auto;
+  }
+
+  .c-mosaic {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-auto-rows: 220px;
+  }
+}
+
+@media (max-width: 680px) {
+  .c-mosaic {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-rows: 208px;
+  }
+}
+
+/* Unified Blue Cobalt-Navy CAD Mosaic Card (.p-card) */
+.p-card {
+  position: relative;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  border-radius: 20px;
+  background-color: #0c1224;
+  background-image:
+    linear-gradient(to right, rgba(143, 184, 255, 0.055) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(143, 184, 255, 0.055) 1px, transparent 1px),
+    radial-gradient(circle at 70% 22%, rgba(47, 91, 255, 0.26), transparent 62%),
+    linear-gradient(155deg, #121c38 0%, #090e1c 100%);
+  background-size: 26px 26px, 26px 26px, 100% 100%, 100% 100%;
+  border: 1px solid rgba(143, 184, 255, 0.16);
+  overflow: hidden;
+  cursor: pointer;
+  user-select: none;
+  transition:
+    transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.28s ease,
+    box-shadow 0.28s ease;
+}
+
+.p-card:hover {
+  transform: translateY(-3px);
+  border-color: rgba(255, 201, 60, 0.5);
+  box-shadow: 0 20px 40px -20px rgba(0, 0, 0, 0.88);
+}
+
+.p-card:focus-visible {
+  outline: 2px solid #ffc93c;
+  outline-offset: 2px;
+}
+
+.p-portrait {
+  position: relative;
+  margin: 6px 6px 0;
+  border-radius: 14px;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  background-color: #090e1c;
+}
+
+@keyframes sc-scanline-sweep {
+  0% {
+    transform: translateY(-100%);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.7;
+  }
+  80% {
+    opacity: 0.7;
+  }
+  100% {
+    transform: translateY(220%);
+    opacity: 0;
+  }
+}
+
+.p-scanline {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 36%;
+  pointer-events: none;
+  opacity: 0;
+  background: linear-gradient(
+    180deg,
+    transparent 0%,
+    color-mix(in srgb, var(--bc, #8fb8ff) 24%, transparent) 52%,
+    transparent 100%
+  );
+}
+
+.p-card:hover .p-scanline {
+  animation: sc-scanline-sweep 0.72s cubic-bezier(0.22, 1, 0.36, 1) 1;
+}
+
+/* Corner optical reticle brackets snapping inward on hover */
+.p-reticle {
+  position: absolute;
+  width: 9px;
+  height: 9px;
+  border-color: var(--bc, #8fb8ff);
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    transform 0.26s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.24s ease;
+}
+
+.p-reticle-tl {
+  top: 7px;
+  left: 7px;
+  border-top: 1.5px solid;
+  border-left: 1.5px solid;
+  transform: translate(-4px, -4px);
+}
+
+.p-reticle-tr {
+  top: 7px;
+  right: 7px;
+  border-top: 1.5px solid;
+  border-right: 1.5px solid;
+  transform: translate(4px, -4px);
+}
+
+.p-reticle-bl {
+  bottom: 7px;
+  left: 7px;
+  border-bottom: 1.5px solid;
+  border-left: 1.5px solid;
+  transform: translate(-4px, 4px);
+}
+
+.p-reticle-br {
+  bottom: 7px;
+  right: 7px;
+  border-bottom: 1.5px solid;
+  border-right: 1.5px solid;
+  transform: translate(4px, 4px);
+}
+
+.p-card:hover .p-reticle {
+  opacity: 0.92;
+  transform: translate(0, 0);
+}
+
+/* Card Footer (.p-body) */
+.p-body {
+  min-height: 54px;
+  padding: 10px 12px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.p-name {
+  font-family: var(--font-space-grotesk), "Space Grotesk", sans-serif;
+  font-weight: 600;
+  font-size: 14.5px;
+  line-height: 1.24;
+  color: #f5f7fc;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.p-linkedin-btn {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  border: 1px solid rgba(143, 184, 255, 0.28);
+  background: rgba(17, 25, 50, 0.9);
+  color: #dbe4ff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease,
+    transform 0.2s ease;
+}
+
+.p-linkedin-btn:hover {
+  background: #ffc93c;
+  border-color: #ffc93c;
+  color: #070b16;
+  transform: translateY(-1px);
+}
+
+.p-linkedin-btn:focus-visible {
+  outline: 2px solid #ffc93c;
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cohort-blade,
+  .c-spine,
+  .p-card,
+  .p-reticle,
+  .p-linkedin-btn {
+    transition: none !important;
+  }
+
+  .p-card:hover .p-scanline {
+    animation: none !important;
+  }
+}

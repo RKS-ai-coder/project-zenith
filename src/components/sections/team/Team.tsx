@@ -4,12 +4,10 @@ import { useCallback, useRef, useState } from "react";
 import { SectionEyebrow } from "@/components/ui/SectionHeader";
 import {
   EXECUTIVE_BODY,
-  FACULTY_ADVISOR,
   type ExecutiveMember,
 } from "@/data/team";
 import ExecutiveBodyCard from "./ExecutiveBodyCard";
 import ExecutiveDrawer from "./ExecutiveDrawer";
-import FacultyAdvisorCard from "./FacultyAdvisorCard";
 import MembersDirectory from "./MembersDirectory";
 
 export default function Team() {
@@ -79,9 +77,7 @@ export default function Team() {
             </div>
           </div>
 
-          <FacultyAdvisorCard advisor={FACULTY_ADVISOR} />
-
-          <div className="grid grid-cols-1 gap-5 min-[681px]:grid-cols-2 min-[1021px]:grid-cols-4">
+          <div className="grid auto-rows-fr grid-cols-1 gap-5 min-[681px]:grid-cols-2 min-[1021px]:grid-cols-4">
             {EXECUTIVE_BODY.map((member) => (
               <ExecutiveBodyCard
                 key={member.id}
@@ -92,8 +88,8 @@ export default function Team() {
           </div>
         </div>
 
-        {/* Subsection 02 — Current Members Directory */}
-        <MembersDirectory />
+        {/* Subsection 02 — Current Members: Cohort Blade Accordion */}
+        <MembersDirectory onOpenExecutive={handleOpenMember} />
       </div>
 
       {/* Quick-View Slide-Over Drawer */}

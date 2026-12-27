@@ -37,6 +37,29 @@ export interface DirectoryYearGroup {
   branches: Record<BranchCode, readonly string[]>;
 }
 
+export interface RosterMember {
+  id: string;
+  index: number;
+  indexLabel: string;
+  name: string;
+  initials: string;
+  yearKey: YearKey;
+  yearShort: string;
+  branch: BranchCode;
+  department: string;
+  photo: string;
+  linkedin: string;
+  subtitle: string;
+  ebMember?: ExecutiveMember;
+}
+
+export interface CohortGroup {
+  key: YearKey;
+  spineLabel: string;
+  heading: string;
+  members: readonly RosterMember[];
+}
+
 export const CLUB_EMAIL = "shortcircuit978@gmail.com";
 
 export const FACULTY_ADVISOR: FacultyAdvisor = {
@@ -282,3 +305,113 @@ export const DIRECTORY_YEARS: readonly DirectoryYearGroup[] = [
     },
   },
 ];
+
+/** Plug-in photo lookup keyed by exact roster name */
+export const MEMBER_PHOTOS: Record<string, string> = {};
+
+/** Plug-in LinkedIn lookup keyed by exact roster name */
+export const MEMBER_LINKEDIN: Record<string, string> = {};
+
+/** Explicit initials overrides to guarantee consistency across EB & directory */
+const MEMBER_INITIALS_OVERRIDE: Record<string, string> = {
+  "Chinta Pavan Sai": "CP",
+};
+
+/** Maps roster spellings to Executive Body IDs for 3rd-year overlap inheritance */
+const ROSTER_TO_EB_ID: Record<string, string> = {
+  "Ishaan Panda": "ishaan-panda",
+  "Chinta Pavan Sai": "chinta-pavan-sai",
+  "Laxmi Satvika Chenna": "laxmi-sathvika-chenna",
+  "Laxmi Sathvika Chenna": "laxmi-sathvika-chenna",
+  "Anik Roy": "anik-roy",
+  "Rishiraj Dandpat": "rishiraj-dandapat",
+  "Rishiraj Dandapat": "rishiraj-dandapat",
+  "Dibyajyoti Patra": "dibyajyoti-patra",
+  "Sanjog Kumar Rath": "sanjog-rath",
+  "Anshika Rajput": "anshika-rajput",
+};
+
+const YEAR_META: Record<YearKey, { spineLabel: string; shortLabel: string }> = {
+  "4th": { spineLabel: "4TH YEAR", shortLabel: "4th Yr" },
+  "3rd": { spineLabel: "3RD YEAR", shortLabel: "3rd Yr" },
+  "2nd": { spineLabel: "2ND YEAR", shortLabel: "2nd Yr" },
+};
+
+const BRANCH_ORDER: readonly BranchCode[] = ["EC", "EE", "EI"];
+
+function toTitleRole(tag: string): string {
+  return tag
+    .toLowerCase()
+    .split(/\s+/)
+    .map((word) =>
+      word === "pr" ? "PR" : word.charAt(0).toUpperCase() + word.slice(1),
+    )
+    .join(" ");
+}
+
+function getInitials(name: string): string {
+  if (MEMBER_INITIALS_OVERRIDE[name]) {
+    return MEMBER_INITIALS_OVERRIDE[name];
+  }
+  const parts = name.trim().split(/\s+/);
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return `${parts[0][0] ?? ""}${parts[parts.length - 1][0] ?? ""}`.toUpperCase();
+}
+
+function slugifyName(name: string): string {
+  return name
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
+}
+
+export const COHORT_GROUPS: readonly CohortGroup[] = DIRECTORY_YEARS.map(
+  (group) => {
+    const yearMeta = YEAR_META[group.key];
+    let counter = 0;
+    const members: RosterMember[] = [];
+
+    for (const branch of BRANCH_ORDER) {
+      for (const name of group.branches[branch] ?? []) {
+        counter += 1;
+        const ebId = group.key === "3rd" ? ROSTER_TO_EB_ID[name] : undefined;
+        const ebMember = ebId
+          ? EXECUTIVE_BODY.find((eb) => eb.id === ebId)
+          : undefined;
+
+        const photo = MEMBER_PHOTOS[name] || ebMember?.photo || "";
+        const linkedin =
+          MEMBER_LINKEDIN[name] ||
+          ebMember?.linkedin ||
+          `https://www.linkedin.com/in/${slugifyName(name)}`;
+        const initials = ebMember?.initials || getInitials(name);
+        const subtitle = ebMember
+          ? `${toTitleRole(ebMember.tag)} · ${branch}`
+          : `${yearMeta.shortLabel} · ${branch}`;
+
+        members.push({
+          id: `${group.key}-${branch}-${slugifyName(name)}`,
+          index: counter,
+          indexLabel: `#${String(counter).padStart(2, "0")}`,
+          name,
+          initials,
+          yearKey: group.key,
+          yearShort: yearMeta.shortLabel,
+          branch,
+          department: `${BRANCH_META[branch].title} (${branch})`,
+          photo,
+          linkedin,
+          subtitle,
+          ebMember,
+        });
+      }
+    }
+
+    return {
+      key: group.key,
+      spineLabel: yearMeta.spineLabel,
+      heading: group.heading,
+      members,
+    };
+  },
+);
